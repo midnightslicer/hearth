@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Hearth · Specimen</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <link rel="icon" href="../brand/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../css/hearth.css">
+  <style>
+    /* Specimen-only helpers: never ship these in an app. */
+    .spec-section { margin-top: 3.5rem; }
+    .spec-section > h2 { display: flex; align-items: center; gap: 0.5rem; }
+    .spec-section > h2 .icon { color: var(--accent); }
+    .spec-row { display: flex; flex-wrap: wrap; gap: 0.625rem; align-items: center; margin-bottom: 1rem; }
+    .spec-tokens { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 0.75rem; }
+    .spec-token { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: var(--surface); font-size: 0.8125rem; }
+    .spec-token > div { height: 3.25rem; border-bottom: 1px solid var(--border); }
+    .spec-token code { display: block; border: 0; background: none; padding: 0.5rem 0.625rem 0; word-break: normal; }
+    .spec-token small { display: block; padding: 0 0.625rem 0.5rem; font-family: var(--font-mono); }
+    .spec-type > * { margin-bottom: 0.75rem; }
+    .spec-controls { display: grid; gap: 1rem; }
+    .spec-controls > * { min-width: 0; }
+    .spec-controls .palette { max-width: 32rem; }
+    .spec-toasts { position: static; width: min(24rem, 100%); pointer-events: auto; }
+    .spec-toasts .toast { animation: none; }
+  </style>
+</head>
+<body data-signed-in>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="nav-brand" href="#" aria-current="page"><i data-icon="house"></i><span>Hearth</span></a>
+      <div class="nav-links">
+        <a href="#people" aria-current="page"><i data-icon="users"></i><span>Everyone</span></a>
+        <a href="#lists"><i data-icon="list"></i><span>Lists</span></a>
+        <a href="#forms"><i data-icon="sliders"></i><span>Forms</span></a>
+      </div>
+      <div class="nav-user">
+        <details class="user-menu">
+          <summary class="user-menu-button" title="Alex">
+            <span class="person-avatar nav-avatar" id="me-avatar" style="--user-color:#6366f1;--user-fg:#fff">AH</span>
+            <span class="visually-hidden">Account menu for Alex</span>
+            <i data-icon="chevron_down"></i>
+          </summary>
+          <div class="user-menu-panel">
+            <div class="user-menu-header"><strong>Alex Harper</strong><small>The Harpers</small></div>
+            <a href="#"><i data-icon="user"></i><span>Your account</span></a>
+            <a href="#"><i data-icon="shield"></i><span>Admin</span></a>
+            <form><button type="button"><i data-icon="log_out"></i><span>Sign out</span></button></form>
+          </div>
+        </details>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="page-header">
+      <div>
+        <h1>Hearth</h1>
+        <p>The design style of Whereabouts and Wishlists. Every piece below is plain HTML on <code>css/hearth.css</code>.</p>
+      </div>
+      <div class="header-actions">
+        <a class="btn" href="../HEARTH.md"><i data-icon="list"></i><span>Read the guide</span></a>
+      </div>
+    </div>
+
+    <div class="secret-note"><i data-icon="eye_off"></i><span>Try your own colour below: the whole page re-themes from it, light and dark, and always stays readable.</span></div>
+
+    <section class="form-card spec-controls" style="max-width:none">
+      <div>
+        <h2 style="font-size:1.0625rem;display:flex;align-items:center;gap:.5rem"><i data-icon="sparkles"></i> Your colour</h2>
+        <div class="color-picker">
+          <div class="palette" role="radiogroup" aria-label="Color" id="palette"></div>
+          <details class="custom-color">
+            <summary>Custom color</summary>
+            <label for="custom">Hex value</label>
+            <input type="text" id="custom" placeholder="#6366f1" pattern="#?[0-9a-fA-F]{6}" autocomplete="off" spellcheck="false">
+          </details>
+        </div>
+      </div>
+      <div class="form-field">
+        <label>Light or dark</label>
+        <div class="spec-row" role="radiogroup" aria-label="Scheme">
+          <label class="inline-check"><input type="radio" name="scheme" value="auto" checked> Follow the device</label>
+          <label class="inline-check"><input type="radio" name="scheme" value="light"> Light</label>
+          <label class="inline-check"><input type="radio" name="scheme" value="dark"> Dark</label>
+        </div>
+      </div>
+    </section>
+
+    <!-- People -->
+    <section class="spec-section" id="people">
+      <h2><i data-icon="users"></i> Person cards</h2>
+      <p class="page-intro">A card per person, a colour band in their colour, the whole card one tap target. Yours comes first.</p>
+      <div class="dashboard-grid">
+        <a href="#" class="person-card person-card-link is-me" id="me-card" style="--user-color:#6366f1;--user-fg:#fff">
+          <div class="person-identity">
+            <span class="person-avatar" id="me-card-avatar" style="--user-color:#6366f1;--user-fg:#fff">AH</span>
+            <div class="person-meta"><span class="person-name">Your list</span></div>
+          </div>
+          <p class="person-stats"><span>4 wishes · <strong>Add more</strong></span><i data-icon="arrow_right"></i></p>
+        </a>
+        <a href="#" class="person-card person-card-link" style="--user-color:#ec4899;--user-fg:#fff">
+          <div class="person-identity">
+            <span class="person-avatar" style="--user-color:#ec4899;--user-fg:#fff">SH</span>
+            <div class="person-meta"><span class="person-name">Sarah</span><span class="birthday-hint"><i data-icon="cake"></i>Birthday in 12 days</span></div>
+          </div>
+          <p class="person-stats"><span>6 wishes · <strong>3 up for grabs</strong></span><i data-icon="arrow_right"></i></p>
+        </a>
+        <a href="#" class="person-card person-card-link" style="--user-color:#14b8a6;--user-fg:#fff">
+          <div class="person-identity">
+            <span class="person-avatar" style="--user-color:#14b8a6;--user-fg:#fff">JO</span>
+            <div class="person-meta"><span class="person-name">James</span></div>
+          </div>
+          <p class="person-stats"><span class="status-chip status-completed"><i data-icon="check"></i>All bought</span><i data-icon="arrow_right"></i></p>
+        </a>
+        <a href="#" class="person-card person-card-link" style="--user-color:#eab308;--user-fg:#111827">
+          <div class="person-identity">
+            <span class="person-avatar" style="--user-color:#eab308;--user-fg:#111827">GM</span>
+            <div class="person-meta"><span class="person-name">Grandma</span></div>
+          </div>
+          <p class="person-stats"><span>Nothing on Grandma's list yet.</span><i data-icon="arrow_right"></i></p>
+        </a>
+      </div>
+
+      <div class="invite-banner" style="margin-top:1.5rem">
+        <span class="banner-icon"><i data-icon="user_plus"></i></span>
+        <p><strong>It's just you and three others so far.</strong> Invite the rest of the family so they can see your list (and you theirs).</p>
+        <div class="invite-actions">
+          <a class="btn btn-quiet" href="#">Not now</a>
+          <a class="btn btn-primary" href="#"><i data-icon="user_plus"></i><span>Invite someone</span></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Lists -->
+    <section class="spec-section" id="lists">
+      <h2><i data-icon="list"></i> List cards &amp; chips</h2>
+      <p class="page-intro">Each card says what it is, its small print, and puts the one action on the right. Done ones fade back.</p>
+      <ul class="item-list">
+        <li class="item-card">
+          <div class="item-main">
+            <h3 class="item-name">Wool slippers</h3>
+            <div class="item-meta"><span style="font-weight:650;color:var(--text)">$35</span><a href="#"><i data-icon="link"></i> example.com</a></div>
+          </div>
+          <div class="item-actions"><button class="btn btn-primary btn-small" type="button"><i data-icon="gift"></i><span>I bought this</span></button></div>
+        </li>
+        <li class="item-card is-mine">
+          <div class="item-main">
+            <h3 class="item-name">Socks</h3>
+            <div class="item-meta"><span style="font-weight:650;color:var(--text)">$12</span><span>3 wanted</span></div>
+            <div class="item-status">
+              <span class="status-chip status-completed"><i data-icon="check"></i>You're getting this</span>
+              <span class="status-chip status-in_progress">2 of 3 still to get</span>
+            </div>
+          </div>
+          <div class="item-actions"><button class="btn btn-quiet btn-small" type="button"><i data-icon="undo"></i><span>Never mind</span></button></div>
+        </li>
+        <li class="item-card is-done">
+          <div class="item-main">
+            <h3 class="item-name">A good book</h3>
+            <div class="item-status"><span class="status-chip status-planned"><i data-icon="gift"></i>Bought by Sarah</span></div>
+          </div>
+        </li>
+      </ul>
+
+      <h3 style="margin-top:2rem">Status chips</h3>
+      <div class="spec-row">
+        <span class="status-chip status-planned"><i data-icon="calendar"></i>Planned</span>
+        <span class="status-chip status-in_progress"><i data-icon="play"></i>Doing it now</span>
+        <span class="status-chip status-completed"><i data-icon="check"></i>Done</span>
+        <span class="status-chip status-undone"><i data-icon="skip"></i>Skipped</span>
+      </div>
+
+      <h3 style="margin-top:2rem">Toasts</h3>
+      <p class="page-intro">Flashes float in the bottom corner and go away by themselves (4s, alerts 10s). They say what happened, by name.</p>
+      <div class="overlay-stack spec-toasts">
+        <div class="flash-notice toast" role="status"><i data-icon="check_circle"></i><span class="toast-body">Added Wool slippers to your list.</span><button type="button" class="btn btn-quiet btn-icon" aria-label="Dismiss"><i data-icon="x"></i></button></div>
+        <div class="flash-alert toast" role="alert"><i data-icon="alert_circle"></i><span class="toast-body">That code didn't match, so two-step verification is still on.</span><button type="button" class="btn btn-quiet btn-icon" aria-label="Dismiss"><i data-icon="x"></i></button></div>
+      </div>
+
+      <h3 style="margin-top:2rem">Getting started</h3>
+      <div class="checklist">
+        <div class="checklist-header"><h2><i data-icon="sparkles"></i> Getting started</h2><button class="btn btn-quiet btn-small" type="button">Hide this</button></div>
+        <div class="checklist-progress" style="--progress: 66%"></div>
+        <ol class="checklist-steps">
+          <li class="checklist-step is-done"><span class="checklist-mark"><i data-icon="check"></i></span><div class="checklist-body"><strong>Make your account</strong></div></li>
+          <li class="checklist-step is-done"><span class="checklist-mark"><i data-icon="check"></i></span><div class="checklist-body"><strong>Add a photo</strong></div></li>
+          <li class="checklist-step"><span class="checklist-mark">3</span><div class="checklist-body"><strong>Invite your family</strong><small>They'll get a link that works once.</small></div><a class="btn btn-small" href="#">Invite</a></li>
+        </ol>
+      </div>
+
+      <h3 style="margin-top:2rem">Empty state</h3>
+      <div class="empty-state">
+        <span class="banner-icon"><i data-icon="gift"></i></span>
+        <h2>Nothing on your list yet</h2>
+        <p>Add the first thing you'd like. Nobody can see what's been bought from it, so it can't spoil anything.</p>
+        <a class="btn btn-primary" href="#"><i data-icon="plus"></i><span>Add a wish</span></a>
+      </div>
+      <p class="empty-hint"><i data-icon="user_plus"></i><span>It's just you so far. <a href="#">Invite your family</a> so they can see your list.</span></p>
+    </section>
+
+    <!-- Buttons -->
+    <section class="spec-section" id="buttons">
+      <h2><i data-icon="zap"></i> Buttons</h2>
+      <p class="page-intro">Hover them: each icon has its own little gesture. Labels say what will happen.</p>
+      <div class="spec-row">
+        <button class="btn btn-primary" type="button"><i data-icon="plus"></i><span>Add to my list</span></button>
+        <button class="btn" type="button"><i data-icon="pencil"></i><span>Change</span></button>
+        <button class="btn btn-success" type="button"><i data-icon="check"></i><span>Done</span></button>
+        <button class="btn btn-danger" type="button"><i data-icon="trash"></i><span>Take it off my list</span></button>
+        <button class="btn btn-quiet" type="button">Never mind</button>
+      </div>
+      <div class="spec-row">
+        <button class="btn btn-small" type="button"><i data-icon="send"></i><span>Send again</span></button>
+        <button class="btn btn-icon" type="button" aria-label="Change"><i data-icon="pencil"></i></button>
+        <button class="btn btn-icon btn-icon-danger" type="button" aria-label="Delete"><i data-icon="trash"></i></button>
+        <button class="btn" type="button" disabled>Disabled</button>
+      </div>
+    </section>
+
+    <!-- Forms -->
+    <section class="spec-section" id="forms">
+      <h2><i data-icon="key"></i> Sign in &amp; forms</h2>
+      <p class="page-intro">The sign-in card: passkey first (shown only where the browser supports it), password below, "keep me signed in" on by default.</p>
+      <div class="profile-panels">
+        <div class="form-card">
+          <div class="passkey-signin">
+            <button type="button" class="btn btn-primary btn-block"><i data-icon="key"></i><span>Sign in with a passkey</span></button>
+          </div>
+          <form onsubmit="return false">
+            <div class="form-field"><label for="email">Email</label><input type="email" id="email" autocomplete="username webauthn" placeholder="you@example.com"></div>
+            <div class="form-field"><label for="pw">Password</label><input type="password" id="pw" autocomplete="current-password"></div>
+            <div class="form-field"><input type="checkbox" id="remember" checked><label for="remember">Keep me signed in on this device</label></div>
+            <div class="form-actions"><button class="btn btn-primary" type="submit"><i data-icon="log_in"></i><span>Sign in</span></button></div>
+          </form>
+          <div class="devise-links"><a href="#">Forgot your password?</a></div>
+          <p class="devise-links"><small>New here? Accounts are by invitation; ask your family's organizer for a link.</small></p>
+        </div>
+
+        <div class="form-card">
+          <h2><i data-icon="shield"></i> Enter your code</h2>
+          <p class="page-intro" style="margin:0 0 1rem">Open your authenticator app and enter the 6-digit code.</p>
+          <div class="form-field">
+            <label for="code">Verification code</label>
+            <input type="text" id="code" class="code-input" inputmode="numeric" placeholder="123456" autocomplete="one-time-code">
+            <small>Lost your phone? Enter one of your recovery codes instead.</small>
+          </div>
+          <div class="form-actions"><button class="btn btn-primary" type="button">Verify</button><a class="btn btn-quiet" href="#">Start over</a></div>
+          <p class="passkey-hint" style="margin-top:1.25rem"><strong>Sign in with a passkey.</strong> No password to remember: your phone or computer unlocks it with Face ID, a fingerprint or your device PIN.</p>
+        </div>
+
+        <div class="form-card">
+          <h2><i data-icon="plus"></i> Add something</h2>
+          <div class="form-row">
+            <div class="form-field"><label for="n">What is it?</label><input type="text" id="n" placeholder="e.g. Wool slippers"></div>
+            <div class="form-field"><label for="q">How many?</label><select id="q"><option>1</option><option>2</option></select></div>
+          </div>
+          <div class="form-field"><label for="l">Link <small style="display:inline">(optional)</small></label><input type="text" id="l" placeholder="amazon.com/…"></div>
+          <fieldset class="form-field">
+            <legend>Who can see it</legend>
+            <label class="inline-check"><input type="radio" name="vis" checked> Everyone in the family</label>
+            <label class="inline-check"><input type="radio" name="vis"> Just me</label>
+          </fieldset>
+          <div class="form-actions"><button class="btn btn-primary" type="button"><i data-icon="plus"></i><span>Add to my list</span></button></div>
+        </div>
+
+        <div class="form-card">
+          <h2><i data-icon="link"></i> Invitation link</h2>
+          <p class="page-intro" style="margin:0 0 1rem">Works once and expires in 7 days. Send it however you like.</p>
+          <div class="copy-field"><input type="text" readonly value="https://example.com/invitations/Xk3…"><button class="btn" type="button"><i data-icon="check"></i><span>Copy</span></button></div>
+          <ul class="recovery-codes" style="margin-top:1.25rem"><li><code>7f3k-9q2m</code></li><li><code>p8x2-4vns</code></li><li><code>h6r1-c0tz</code></li><li><code>m2w9-b5ek</code></li></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Admin -->
+    <section class="spec-section" id="admin">
+      <h2><i data-icon="shield"></i> Admin pages</h2>
+      <nav class="admin-tabs" aria-label="Admin">
+        <a href="#" aria-current="page"><i data-icon="users"></i>People</a>
+        <a href="#"><i data-icon="mail"></i>Invitations</a>
+        <a href="#"><i data-icon="sliders"></i>Settings</a>
+        <a href="#"><i data-icon="archive"></i>Backup</a>
+      </nav>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Name</th><th>Email</th><th>Role</th><th></th></tr></thead>
+          <tbody>
+            <tr><td>Alex Harper</td><td>alex@example.com</td><td><span class="status-chip status-planned">Admin</span></td><td class="table-actions"><button class="btn btn-small" type="button">Reset sign-in</button></td></tr>
+            <tr><td>Sarah Harper</td><td>sarah@example.com</td><td><span class="status-chip status-undone">Member</span></td><td class="table-actions"><button class="btn btn-small" type="button">Make organizer</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="danger-zone">
+        <p><strong>Delete this family's space.</strong> Everyone in it and all their lists go too. This can't be undone.</p>
+        <button class="btn btn-danger" type="button"><i data-icon="trash"></i><span>Delete the space</span></button>
+      </div>
+    </section>
+
+    <!-- Tokens -->
+    <section class="spec-section" id="tokens">
+      <h2><i data-icon="sliders"></i> Tokens</h2>
+      <p class="page-intro">The whole palette. Switch light and dark above: only these values change.</p>
+      <div class="spec-tokens" id="tokens-grid"></div>
+    </section>
+
+    <section class="spec-section spec-type">
+      <h2><i data-icon="message"></i> Type</h2>
+      <h1>Page title (h1, 650, fluid 1.5–1.875rem)</h1>
+      <h2>Section heading (h2, 1.25rem)</h2>
+      <h3>Card heading (h3, 1rem)</h3>
+      <p>Body text is the system font at 16px with a 1.55 line height. Links are the accent colour without an underline until hovered: <a href="#">like this</a>.</p>
+      <p><small>Small print is 13px and muted.</small> Code and secrets use the monospace stack: <code>bin/rails setup:code</code>.</p>
+    </section>
+  </main>
+
+  <nav class="tab-bar" aria-label="Pages">
+    <a class="tab-bar-link" href="#people" aria-current="page"><span class="tab-bar-icon"><i data-icon="users"></i></span><span class="tab-bar-label">Everyone</span></a>
+    <a class="tab-bar-link" href="#lists"><span class="tab-bar-icon"><i data-icon="list"></i></span><span class="tab-bar-label">Lists</span></a>
+    <a class="tab-bar-link" href="#forms"><span class="tab-bar-icon"><i data-icon="sliders"></i></span><span class="tab-bar-label">Forms</span></a>
+  </nav>
+
+  <script src="icons.js"></script>
+  <script src="hearth-theme.js"></script>
+  <script>
+    // Specimen wiring only.
+    const TOKENS = ["--bg", "--surface", "--surface-sunken", "--text", "--text-muted", "--border", "--border-strong",
+      "--accent", "--accent-hover", "--accent-soft", "--accent-fg", "--danger", "--danger-bg", "--notice-fg",
+      "--status-planned", "--status-in_progress", "--status-completed", "--status-undone"];
+    let scheme = "auto";
+
+    // Force light or dark by rewriting the dark media queries' condition.
+    function applyScheme() {
+      for (const sheet of document.styleSheets) {
+        let rules; try { rules = sheet.cssRules; } catch { continue; }
+        for (const rule of rules) {
+          if (rule instanceof CSSMediaRule && /prefers-color-scheme|^all$|^not all$/.test(rule.media.mediaText) && rule.cssRules[0]?.selectorText === ":root") {
+            rule.media.mediaText = scheme === "auto" ? "(prefers-color-scheme: dark)" : scheme === "dark" ? "all" : "not all";
+          }
+        }
+      }
+      document.documentElement.style.colorScheme = scheme === "auto" ? "" : scheme;
+      requestAnimationFrame(drawTokens);
+    }
+
+    function drawTokens() {
+      const css = getComputedStyle(document.documentElement);
+      document.getElementById("tokens-grid").innerHTML = TOKENS.map((t) =>
+        `<div class="spec-token"><div style="background:var(${t})"></div><code>${t}</code><small>${css.getPropertyValue(t).trim()}</small></div>`).join("");
+    }
+
+    function pick(hex) {
+      Hearth.applyHearthTheme(hex);
+      const fg = Hearth.contrastColor(hex);
+      for (const id of ["me-avatar", "me-card", "me-card-avatar"]) {
+        const el = document.getElementById(id);
+        el.style.setProperty("--user-color", hex);
+        el.style.setProperty("--user-fg", fg);
+      }
+      applyScheme();
+    }
+
+    document.getElementById("palette").innerHTML = Hearth.PALETTE.map((hex, i) =>
+      `<label class="swatch" style="background:${hex}" title="${hex}"><input type="radio" name="color" value="${hex}" aria-label="${hex}" ${i === 0 ? "checked" : ""}></label>`).join("");
+    document.getElementById("palette").addEventListener("change", (e) => pick(e.target.value));
+    document.getElementById("custom").addEventListener("input", (e) => {
+      const v = e.target.value.trim();
+      if (/^#?[0-9a-f]{6}$/i.test(v)) pick(v.startsWith("#") ? v : "#" + v);
+    });
+    document.querySelectorAll("input[name=scheme]").forEach((r) => r.addEventListener("change", (e) => { scheme = e.target.value; applyScheme(); }));
+    document.addEventListener("pointerdown", (e) => { const m = document.querySelector(".user-menu"); if (m.open && !m.contains(e.target)) m.open = false; });
+    pick(Hearth.PALETTE[0]);
+  </script>
+</body>
+</html>
