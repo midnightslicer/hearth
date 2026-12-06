@@ -18,20 +18,9 @@ application.register("toast", ToastController)
 import PhotoUploadController from "./photo_upload_controller"
 application.register("photo-upload", PhotoUploadController)
 
-import PasskeyLoginController from "./passkey_login_controller"
-application.register("passkey-login", PasskeyLoginController)
-
-import PasskeyRegisterController from "./passkey_register_controller"
-application.register("passkey-register", PasskeyRegisterController)
-
-import PasskeySignupController from "./passkey_signup_controller"
-application.register("passkey-signup", PasskeySignupController)
+import { registerHearthAuth } from "hearth_auth" // passkey controllers, from the Hearth Auth gem
+registerHearthAuth(application)
 
 import TabBarController from "./tab_bar_controller"
 application.register("tab-bar", TabBarController)
 
-import SortableController from "./sortable_controller"
-application.register("sortable", SortableController)
-
-import SnowController from "./snow_controller"
-application.register("snow", SnowController)

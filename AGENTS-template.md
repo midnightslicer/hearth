@@ -5,11 +5,14 @@ Guide for AI assistants and humans working in this repo.
 ## What this is
 
 **<App name>**: <one paragraph: what it does, for whom>. Built in the
-**Hearth** style (see the Hearth design system's `HEARTH.md`): private,
-invite-only, small, plain CSS, friendly language.
+**Hearth** design system (https://github.com/midnightslicer/hearth, read
+`HEARTH.md` there): private, invite-only, small, plain CSS, friendly language.
+Sign-in comes from the Hearth Auth gem
+(https://github.com/midnightslicer/hearth-auth): change sign-in there, not
+in this app, unless it's only about this app.
 
 Stack: Rails 8.1, SQLite, propshaft (raw CSS, no framework), esbuild via
-jsbundling, Turbo + Stimulus, Devise + hand-rolled WebAuthn/TOTP in `lib/`,
+jsbundling, Turbo + Stimulus, Hearth Auth (Devise, passkeys, TOTP),
 Solid Queue/Cache, Puma behind Thruster, Docker + Kamal.
 
 ## The one rule
@@ -20,10 +23,10 @@ the test that guards it.>
 
 ## Hearth rules (don't break these)
 
-- **Tokens only.** Every colour comes from a custom property on `:root`;
+- **Tokens only.** Every color comes from a custom property on `:root`;
   light and dark differ only in token values inside
   `@media (prefers-color-scheme: dark)`. Never hard-code a hex elsewhere.
-  Per-person colour is `--user-color` / `--user-fg` and `ColorTheme`.
+  Per-person color is `--user-color` / `--user-fg` and `ColorTheme`.
 - **Reuse the class vocabulary** in `app/assets/stylesheets/application.css`
   (shell, `form-card`, `btn-*`, `person-card`, `status-chip`, `empty-state`,
   …). Don't invent near-duplicates.

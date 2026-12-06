@@ -1,5 +1,5 @@
 <% content_for :title, "Set up" %>
-<h1>Welcome! Let's set up your wishlists</h1>
+<h1>Welcome! Let's set up <%= app_name %></h1>
 <p class="page-intro">This takes about a minute. You'll be the admin: you invite your family next, and can make spaces for other families later.</p>
 
 <%= render "shared/form_errors", object: @user %>
@@ -10,7 +10,7 @@
     <div class="form-field">
       <%= label_tag :space_name, "Your family's name" %>
       <%= text_field_tag :space_name, @space_name, placeholder: "e.g. The Smiths", required: true, maxlength: 80, autofocus: true %>
-      <small>Your family's space: everyone you invite sees each other's lists here. You can rename it later.</small>
+      <small>Your family's space: everyone you invite joins you here. You can rename it later.</small>
     </div>
     <div class="form-field">
       <%= f.label :display_name, "Your name" %>
@@ -22,7 +22,7 @@
       <small>For signing in and password resets.</small>
     </div>
 
-    <%= render "shared/signup_credentials", form: f %>
+    <%= render "hearth_auth/signup/credentials", form: f %>
 
     <fieldset class="form-field">
       <legend>Your color</legend>
@@ -42,7 +42,7 @@
   <summary><%= icon(:upload) %> Moving from another server? Restore a backup</summary>
   <p>
     Choose the zip from <strong>Admin &gt; Backup</strong> on your old server. It brings back every space,
-    account, list, purchase and photo, and everyone signs in with their usual email and password.
+    account and photo, and everyone signs in with their usual email and password.
     Passkeys keep working only if this server has the same address; two-step verification may need setting up again.
   </p>
   <%= form_with url: setup_restore_path, method: :post, multipart: true do |f| %>

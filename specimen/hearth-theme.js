@@ -1,18 +1,18 @@
-// Hearth personal colour theming, in the browser.
+// Hearth personal color theming, in the browser.
 //
 // The same maths as ColorTheme (rails/models/color_theme.rb): one person's
-// colour becomes the accent tokens (their hue, lightness moved until it
+// color becomes the accent tokens (their hue, lightness moved until it
 // reads at 4.6:1 or better) and faintly tinted neutrals, for light and
 // dark. Works in OKLCH, where lightness is perceptual, so moving only L
-// keeps a colour recognisably theirs.
+// keeps a color recognizably theirs.
 //
 //   Hearth.hearthTheme("#ec4899")       // -> { light: {...}, dark: {...}, css }
 //   Hearth.applyHearthTheme("#ec4899")  // writes <style id="theme-tokens">
 //
 // On a server-rendered app, do this on the server instead (ColorTheme) so
-// the first paint is already in their colour.
+// the first paint is already in their color.
 
-const GREY = 0.03; // below this chroma a colour is a grey: keep the default cool tint
+const GRAY = 0.03; // below this chroma a color is a gray: keep the default cool tint
 const DEFAULT_HUE = 262.0;
 const MIN_CONTRAST = 4.6;
 
@@ -44,7 +44,7 @@ function rgb(L, C, h) {
 }
 const inGamut = (c) => c.every((v) => v >= -0.0001 && v <= 1.0001);
 
-// Out-of-gamut colours come back by lowering chroma, never by clipping
+// Out-of-gamut colors come back by lowering chroma, never by clipping
 // channels (which would shift the hue).
 function toHex(L, C, h) {
   L = Math.min(1, Math.max(0, L));
@@ -77,8 +77,8 @@ function hearthTheme(hex) {
   const match = /^#?([0-9a-f]{6})$/i.exec(String(hex).trim());
   if (!match) return null;
   const [l, c, h] = fromHex(match[1].toLowerCase());
-  const tintHue = c < GREY ? DEFAULT_HUE : h;
-  const tint = (lightness, chroma) => toHex(lightness, chroma * (c < GREY ? 0.6 : 1), tintHue);
+  const tintHue = c < GRAY ? DEFAULT_HUE : h;
+  const tint = (lightness, chroma) => toHex(lightness, chroma * (c < GRAY ? 0.6 : 1), tintHue);
   const shade = (value, delta) => { const [L, C, H] = fromHex(value.slice(1)); return toHex(L + delta, C, H); };
   const readable = (on, from, step) => {
     let lightness = from, value = toHex(lightness, c, h);
@@ -133,7 +133,7 @@ function applyHearthTheme(hex) {
   return theme;
 }
 
-// White or near-black text on a person's colour (their avatar, --user-fg).
+// White or near-black text on a person's color (their avatar, --user-fg).
 function contrastColor(hex) {
   const [r, g, b] = hex.replace("#", "").match(/../g).map((p) => parseInt(p, 16));
   return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 > 0.55 ? "#111827" : "#ffffff";

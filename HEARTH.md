@@ -1,25 +1,31 @@
 # Hearth
 
-**Hearth** is the design style of *Whereabouts* (a family status board) and
-*Wishlists* (family wishlists that keep the surprise). It covers how the apps
-look, move, talk, sign people in and get shipped. Use this guide to build
-new apps and sites that feel like they come from the same family.
+**Hearth** is a design system for small, private software that a household
+runs for itself. It covers how an app looks, moves and talks, how it signs
+people in, and how it gets shipped. Follow it, and a new app or site feels
+like it comes from the same family as the rest.
 
 The name comes from what the apps are for: a hearth is where a household
-gathers, warm and private, with nothing to sell. Hearth apps are small and
-private, run for one family (or a few), and are friendly to use. Each person
-has their own colour, and the app takes it on when they sign in.
+gathers, warm and private, with nothing to sell. Hearth apps are small, run
+for one family (or a few), and are friendly to use. Each person has their
+own color, and the app takes it on when they sign in.
+
+Hearth apps today, and where this guide's examples come from:
+
+- [Whereabouts](https://github.com/midnightslicer/whereabouts): a family status board.
+- [Wishlists](https://github.com/midnightslicer/wishlists): family wishlists that keep the surprise.
+- [Wherewithal](https://github.com/midnightslicer/wherewithal): a private budget for a family.
 
 > Open `specimen/index.html` in a browser to see every component live. Pick
-> a colour and switch light and dark there.
+> a color and switch light and dark there.
 
 ---
 
 ## 1. Principles
 
-1. **Calm, not loud.** Cool grey-blue neutrals, white cards, one accent.
-   Colour is used for meaning: whose card it is, a status, an action.
-2. **Yours.** Every person picks a colour. It marks their avatar and card
+1. **Calm, not loud.** Cool gray-blue neutrals, white cards, one accent.
+   Color is used for meaning: whose card it is, a status, an action.
+2. **Yours.** Every person picks a color. It marks their avatar and card
    band, and once they're signed in it tints the whole app for them
    (accent and neutrals), always kept readable.
 3. **Say what's true now; put the next action one tap away.** A card answers
@@ -31,7 +37,9 @@ has their own colour, and the app takes it on when they sign in.
 5. **Private by default.** Invite-only, no search indexing, no tracking, no
    third-party scripts or fonts. Data stays on your own server.
 6. **Small and hand-made.** Plain CSS, no framework. Few dependencies.
-   Security code is hand-written and tested rather than pulled in from gems.
+   Security code is our own, hand-written and tested
+   ([Hearth Auth](https://github.com/midnightslicer/hearth-auth)), rather
+   than pulled in from third-party gems.
    Everything here can be read and understood in an afternoon.
 7. **Delight in the details.** Springy buttons, icons that do a little
    gesture on hover, cards that rise in one after another. Motion is small
@@ -103,8 +111,8 @@ never cute for the sake of it, and never vague.
 
 ### Roles and nouns
 
-Name things after real life: a family is a **space** (Wishlists) or a
-**household** (Whereabouts); people are **Everyone**; whoever runs the
+Name things after real life: a family is a **space** (Wishlists), a
+**household** (Whereabouts) or a **budget** (Wherewithal); people are **Everyone**; whoever runs the
 server is the **admin**; someone who can invite into their own family is an
 **organizer**. Keep one word per idea across an app.
 
@@ -112,9 +120,9 @@ server is the **admin**; someone who can invite into their own family is an
 
 ## 3. Look
 
-### Colour tokens
+### Color tokens
 
-Every colour is a CSS custom property on `:root`. Light and dark differ
+Every color is a CSS custom property on `:root`. Light and dark differ
 only in values (in `@media (prefers-color-scheme: dark)`).
 **Never hard-code a hex outside the token block.**
 
@@ -142,7 +150,7 @@ Dark-mode chip backgrounds are **translucent washes** of their hue, not
 light tints (which turn to mud on dark). `:root` declares
 `color-scheme: light dark` so scrollbars and date pickers follow.
 
-### Personal colour
+### Personal color
 
 People pick from a palette of 20 (indigo `#6366f1` first) or type a hex:
 
@@ -151,7 +159,7 @@ People pick from a palette of 20 (indigo `#6366f1` first) or type a hex:
 #10b981 #14b8a6 #06b6d4 #0ea5e9 #3b82f6 #64748b #a8a29e #d97706 #9333ea #0f766e
 ```
 
-New people get a colour nobody in their family has yet. Their colour shows
+New people get a color nobody in their family has yet. Their color shows
 up in three ways:
 
 1. **On things that are theirs**, through inline `--user-color` and
@@ -161,7 +169,7 @@ up in three ways:
    (`rails/models/color_theme.rb`, JS twin `specimen/hearth-theme.js`)
    works in OKLCH. It keeps their hue and chroma and moves lightness until
    the accent reads at **4.6:1 or better** on the page, then tints the
-   neutrals faintly with the same hue. Greys keep the default cool tint.
+   neutrals faintly with the same hue. Grays keep the default cool tint.
    The result is printed as a `<style id="theme-tokens">` block **after**
    the stylesheet. Signed-out pages keep the default indigo-blue.
 3. The browser bar `theme-color` metas use their `--surface`.
@@ -199,9 +207,9 @@ up in three ways:
 
 ### Signature details
 
-- The **colour band**: a 5px strip down a person card's left edge in their
-  colour (widens to 8px on hover). List cards get a 4px rounded accent bar.
-- **Avatars** are discs: photo, or one or two initials in their colour.
+- The **color band**: a 5px strip down a person card's left edge in their
+  color (widens to 8px on hover). List cards get a 4px rounded accent bar.
+- **Avatars** are discs: photo, or one or two initials in their color.
   Places and things get rounded squares; discs are for faces.
 - **Translucent bars**: nav and tab bar are `--surface` at 88% with
   `backdrop-filter: saturate(180%) blur(12px)`.
@@ -252,7 +260,7 @@ specimen.
 | Panels | `profile-panels` > `panel`; `account-section`; `section-title`; `empty-state`; `empty-hint`; `invite-banner` > `banner-icon` + `invite-actions`; `secret-note`; `checklist` (> `checklist-progress` with `--progress`, `checklist-step.is-done`) |
 | Tables | `table-wrap` > bare `table`, `table-actions` |
 | Admin | `admin-tabs` (current: `aria-current="page"`) |
-| Colour & photo | `color-picker` > `palette` > `swatch` (radio inside) + `custom-color`; `avatar-picker` > `avatar-preview` + `avatar-controls`; `crop-dialog` (`crop-stage`, `crop-zoom`) |
+| Color & photo | `color-picker` > `palette` > `swatch` (radio inside) + `custom-color`; `avatar-picker` > `avatar-preview` + `avatar-controls`; `crop-dialog` (`crop-stage`, `crop-zoom`) |
 | Auth | `passkey-signin`, `passkey-choice`, `passkey-hint`, `passkey-add`, `devise-links`, `setup-steps`, `qr-frame` > `qr-code`, `secret-key`, `recovery-codes`, `restore-card` |
 | Utilities | `visually-hidden`, `[hidden]` forced off |
 
@@ -272,9 +280,9 @@ Notes:
 
 ## 6. Icons
 
-- **Lucide** outlines (ISC licence), inlined as SVG. No icon font, no
+- **Lucide** outlines (ISC license), inlined as SVG. No icon font, no
   sprite, no extra request. 24×24 viewBox, stroke 2, round caps and joins,
-  `stroke="currentColor"` so they take the text colour.
+  `stroke="currentColor"` so they take the text color.
 - Sized in em (1.125em), so they scale with text.
 - Every icon has the classes `icon icon-<name>`, which is how CSS gives each
   one its own hover gesture: plus turns 90°, arrows nudge forward, trash and
@@ -284,17 +292,18 @@ Notes:
   own, give it a label (`icon(:bell, label: "Alerts")`), or give an
   icon-only button an `aria-label`.
 - Rails: `icon(:name)` and `icon_label(:name, "Text")` (`IconsHelper`).
-  Anywhere else: `brand/icons.json` (60 icons, union of both apps), or
+  Anywhere else: `brand/icons.json` (70 icons, every icon a Hearth app uses), or
   `specimen/icons.js` (`<i data-icon="gift"></i>`). New icons: copy the
   path data from lucide.dev into the map.
 - An icon sits before its text in buttons, links, chips, section headings
-  (accent colour) and toasts.
+  (accent color) and toasts.
 
 ### App icon
 
-`brand/icon.svg`: a white Lucide glyph (stroke 1.75) centred on a
+`brand/icon.svg`: a white Lucide glyph (stroke 1.75) centered on a
 512×512 rounded square (`rx="112"`) in the default accent `#4f6ef7`.
-Whereabouts uses the house glyph, Wishlists the gift. Render the PNGs once
+Whereabouts uses the house glyph, Wishlists the gift, Wherewithal the wallet
+(`brand/icon-*.svg`). Render the PNGs once
 and commit them:
 
 ```sh
@@ -308,7 +317,7 @@ rsvg-convert -w 180 icon.svg -o apple-touch-icon.png
 
 Tokens: `--ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1)` for things that
 pop, `--ease-out: cubic-bezier(0.22, 1, 0.36, 1)` for the rest;
-`--fast` 140ms (colour, background), `--medium` 260ms (transforms).
+`--fast` 140ms (color, background), `--medium` 260ms (transforms).
 
 - **Buttons** lift 1px on hover with a bigger shadow, press down to
   `scale(0.96)` in 60ms. A primary button's hover shadow glows in its accent.
@@ -339,31 +348,33 @@ pop, `--ease-out: cubic-bezier(0.22, 1, 0.36, 1)` for the rest;
 - `scrollbar-gutter: stable` so the page doesn't jump sideways.
 - Real `<label>`s, `fieldset`/`legend` for groups, `role="status"` /
   `role="alert"` on toasts, `aria-current="page"` for the current nav item.
-- The colour swatch is a real radio in a label (keyboard and screen reader
+- The color swatch is a real radio in a label (keyboard and screen reader
   friendly).
-- Text on a person's colour is white or near-black, by luminance.
+- Text on a person's color is white or near-black, by luminance.
 
 ---
 
 ## 9. Accounts and sign-in
 
-The Hearth sign-in model is the same in both apps, and new apps should
-follow it.
+Every Hearth app signs people in the same way. The Rails code for it is
+the [Hearth Auth](https://github.com/midnightslicer/hearth-auth) gem, so
+new apps get it by installing the gem rather than copying files.
 
 ### Who gets an account
 
 - **No open sign-up.** Accounts come from **invitations** only, plus the
   very first admin on the setup page (and restored backups).
 - **First run → `/setup`.** One page: name your family, your name, email,
-  how you'll sign in, your colour. Outside development it first asks for a
+  how you'll sign in, your color. Outside development it first asks for a
   **setup code** printed in the server log at boot (`bin/rails setup:code`
   prints it again), so whoever finds a fresh server can't claim it. The same
   page can **restore a backup zip** instead.
 - **Invitations**: a random token stored as a SHA-256 digest, works once,
   expires in 7 days, optional email (and a personal note). The invitation
   sets the family and role; the form never can. You can email the link
-  (SMTP) or copy it and send it yourself. A signed-in person opening one is
-  told to sign out first.
+  (SMTP) or copy it and send it yourself. Someone already signed in either
+  joins with one tap (where people can belong to several families) or is
+  told to sign out first (where they can't).
 - Roles: **member**, **organizer** (can invite into their own family),
   **admin** (runs the server; sees who is in each family, never their
   private data).
@@ -401,21 +412,24 @@ follow it.
 
 ### Implementation (Rails)
 
-- Devise for passwords, sessions and resets, with `:registerable` **off**.
-- Passkeys: `rails/lib/web_authn/` (`RelyingParty`, `Cbor`, `CoseKey`):
-  registration and authentication ceremonies on OpenSSL, no gem. A
-  software authenticator for tests is in `rails/test/fake_authenticator.rb`.
-- TOTP: `rails/lib/totp.rb` (RFC 6238). QR: `rails/lib/qr_code.rb`.
-- Controllers: `rails/controllers/users/*` (sessions with the two-step
-  check, passkey sessions, passwords, two_factor), `account/*` (passkeys,
-  password, two-step, recovery codes), `concerns/account_signup.rb`
-  (passkey-or-password sign-up shared by setup and invitations),
-  `setup_controller.rb`.
-- JS: `passkey_login`, `passkey_register`, `passkey_signup` Stimulus
-  controllers and `javascript/lib/webauthn.js`.
-- Views: `rails/views/users/sessions/new` (the sign-in card),
-  `two_factor/show`, `passwords/*`, `setup/*`, `invitations/*`,
-  `shared/_signup_credentials`, `shared/_color_picker`.
+Install the [Hearth Auth](https://github.com/midnightslicer/hearth-auth)
+gem; its README walks through it. It holds:
+
+- Devise for passwords, sessions and resets, with `:registerable` **off**,
+  and Hearth's Devise settings (paranoid, no sign-in after a reset).
+- Passkeys on OpenSSL, with no WebAuthn gem; TOTP (RFC 6238); an inline
+  SVG QR code.
+- The sign-in card, the two-step step, password reset and the account
+  page's passkeys, password and two-step sections, all in this guide's
+  classes and words.
+- `HearthAuth::Signup` (passkey-or-password sign-up for your setup and
+  invitation pages), `HearthAuth::Invitable` and the invitation email.
+- The `passkey-login`, `passkey-register` and `passkey-signup` Stimulus
+  controllers, and a software passkey for tests.
+
+Your app keeps what's its own: the setup page, the invitation join page,
+the account page and whatever people join. `rails/` here has examples of
+the setup and invitation pages built on the gem.
 
 ---
 
@@ -424,10 +438,12 @@ follow it.
 - Sent only when needed: invitations, password resets, email-change
   notices, the admin's test email. **Never** marketing, never anything that
   could spoil a surprise.
+- Invitation emails come from Hearth Auth's `InvitationMailer`; each app
+  adds a sentence about itself in a `_details` partial.
 - Layout (`rails/views/layouts/mailer.html.erb`): one wrapper table with
   inline styles (many clients drop `<head>` styles and some clip the footer
   without this), system font, `#111827` text, 16px/1.5, the app name in
-  20px bold at the top, a thin rule and "Sent by *App*" in 12px grey at the
+  20px bold at the top, a thin rule and "Sent by *App*" in 12px gray at the
   foot. Always a plain-text twin.
 - Copy follows the voice: "You're invited to The Smiths' wishlists!", what
   the app is in one sentence, one link ("Join The Smiths"), the raw URL
@@ -470,7 +486,7 @@ follow it.
 | Database | SQLite (`storage/production.sqlite3`), one app instance |
 | CSS | Plain CSS through Propshaft; no framework, no build step |
 | JS | Turbo + Stimulus, bundled by esbuild (`jsbundling-rails`); controllers registered by hand in `controllers/index.js` |
-| Auth | Devise + hand-rolled WebAuthn and TOTP in `lib/` |
+| Auth | [Hearth Auth](https://github.com/midnightslicer/hearth-auth): Devise plus our own passkeys and TOTP |
 | Jobs / cache | Solid Queue (inside Puma) and Solid Cache |
 | Server | Puma behind Thruster |
 | Deploy | One Docker container; Docker Compose or Kamal 2. `config/deploy.yml` reads every server-specific value from env (`.env.kamal`, ignored) |
@@ -479,8 +495,9 @@ follow it.
 | Checks | `bin/ci`: rubocop (omakase), bundler-audit, npm audit, brakeman, tests |
 
 Whereabouts adds what a live board needs (Action Cable/solid_cable live
-updates, a PWA with service worker and Web Push); Wishlists deliberately
-leaves those out. Only add them when the app really needs them.
+updates, a PWA with service worker and Web Push). Wherewithal installs on
+a phone and sends notifications too. Wishlists deliberately leaves all of
+that out. Only add them when the app really needs them.
 
 A static site (no accounts) still uses Hearth: link `css/hearth.css`, use
 the icons from `icons.json`, keep the voice, and leave out sections 9–12.
@@ -491,9 +508,9 @@ the icons from `icons.json`, keep the voice, and leave out sections 9–12.
 
 - Don't add a CSS framework, a web font, an icon font or a third-party
   script.
-- Don't hard-code a colour outside the tokens, or style a component by a
-  person's colour other than through `--user-color` and the theme tokens.
-- Don't put colour rules (only token values) inside the dark-mode query.
+- Don't hard-code a color outside the tokens, or style a component by a
+  person's color other than through `--user-color` and the theme tokens.
+- Don't put color rules (only token values) inside the dark-mode query.
 - Don't open sign-up, or let a form decide someone's family or role.
 - Don't write "Cancel", "Submit", "Success!", "Error occurred", "Item".
 - Don't use fill-mode `both` for entrances, or hover motion outside
@@ -505,15 +522,16 @@ the icons from `icons.json`, keep the voice, and leave out sections 9–12.
 
 ## 14. Starting a new Hearth app
 
-1. `rails new` with SQLite, Propshaft, jsbundling (esbuild); add Devise,
+1. `rails new` with SQLite, Propshaft, jsbundling (esbuild); add
    turbo-rails, stimulus-rails, solid_queue, solid_cache, kamal, thruster.
 2. Copy `css/hearth.css` to `app/assets/stylesheets/application.css`.
 3. Copy `rails/helpers/*`, `rails/models/color_theme.rb`, the layouts and
    `rails/javascript/*`; register the controllers in `index.js`.
-4. Copy `rails/lib/*` (TOTP, QR, WebAuthn) and `rails/test/lib/*`; wire up
-   the auth controllers and views. Turn off Devise `:registerable`.
-5. Build `/setup` (setup code, first admin, colour, restore) and
-   invitations.
+4. Install [Hearth Auth](https://github.com/midnightslicer/hearth-auth)
+   (sign-in, passkeys, two-step, invitations) by following its README.
+5. Build `/setup` (setup code, first admin, color, restore) and the
+   invitation join page, starting from `rails/controllers/setup_controller.rb`
+   and `rails/views/setup` and `rails/views/invitations`.
 6. Make your icon from `brand/icon.svg`; set the app name.
 7. Copy `AGENTS-template.md` to `AGENTS.md`, fill in the app's specifics
    and its one unbreakable rule.

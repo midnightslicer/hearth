@@ -6,7 +6,7 @@
 # the page asks for the setup code printed in the server's log at boot (see
 # AppSettings.setup_code). Opening /setup?code=... skips typing it.
 class SetupController < ApplicationController
-  include AccountSignup
+  include HearthAuth::Signup
 
   skip_before_action :require_setup
   before_action :require_no_users!
@@ -70,6 +70,11 @@ class SetupController < ApplicationController
   end
 
   private
+
+  # The fields the setup form may set (the invitation join form uses the same).
+  def signup_params
+    params.require(:user).permit(:display_name, :email, :password, :color, :custom_color)
+  end
 
   def create_first_account
     created = false

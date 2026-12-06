@@ -1,18 +1,45 @@
-# Hearth design system
+# Hearth
 
-The design style of **Whereabouts** and **Wishlists**, packed up so the
-next app or site can follow it.
+A design system for small, private software that a household runs for
+itself: calm, phone-first and invitation-only, with plain words. Each
+person picks a color, and the app takes it on when they sign in.
+
+Hearth is plain CSS with no framework and no build step, plus a guide to
+the parts CSS can't hold: how the apps talk, sign people in, send email,
+keep data private and get shipped.
+
+<p>
+  <img src="brand/icon-whereabouts.svg" width="56" alt="Whereabouts">&nbsp;
+  <img src="brand/icon-wishlists.svg" width="56" alt="Wishlists">&nbsp;
+  <img src="brand/icon-wherewithal.svg" width="56" alt="Wherewithal">
+</p>
+
+## Built with Hearth
+
+| App | What it is |
+| --- | --- |
+| [Whereabouts](https://github.com/midnightslicer/whereabouts) | A family status board: who's where, what needs doing, who fed the cat. |
+| [Wishlists](https://github.com/midnightslicer/wishlists) | Family wishlists that keep the surprise. |
+| [Wherewithal](https://github.com/midnightslicer/wherewithal) | A private budget for a family, from their Mercury accounts. |
+
+## What's here
 
 | Path | What it is |
 | --- | --- |
-| `HEARTH.md` | **The guide.** Principles, voice and phrasebook, colours, type, layout, components, icons, motion, sign-in model, email, privacy, stack, don'ts, and a new-app checklist. Start here. |
-| `specimen/index.html` | Every component, live. Open it in a browser; pick a colour and switch light/dark. |
-| `css/hearth.css` | The stylesheet: tokens, dark theme and the whole class vocabulary. Plain CSS, no build step. |
-| `specimen/hearth-theme.js` | Personal colour theming in the browser (the JS twin of `ColorTheme`). |
-| `specimen/icons.js`, `brand/icons.json` | The 60 Lucide icons both apps use, for non-Rails projects. |
-| `brand/` | App icon template (`icon.svg` + rendered PNGs) and the two apps' own icons. |
-| `AGENTS-template.md` | Drop into a new repo as `AGENTS.md` so humans and AI assistants keep to Hearth. |
-| `rails/` | Reference files copied from Wishlists: layouts, helpers, `ColorTheme`, JS controllers, the sign-in system (Devise views, passkeys, two-step, setup, invitations) and its tests. See `rails/README.md`. |
+| [`HEARTH.md`](HEARTH.md) | **The guide.** Principles, voice and phrasebook, color, type, layout, components, icons, motion, accessibility, accounts and sign-in, email, privacy, stack, don'ts, and a checklist for starting a new app. Start here. |
+| [`css/hearth.css`](css/hearth.css) | The stylesheet: tokens, the dark theme and the whole class vocabulary, in one file. |
+| [`specimen/index.html`](specimen/index.html) | Every component, live. Open it in a browser, pick a color and switch between light and dark. |
+| [`specimen/hearth-theme.js`](specimen/hearth-theme.js) | Personal color theming in the browser (the JS twin of `ColorTheme`). |
+| [`brand/icons.json`](brand/icons.json), [`specimen/icons.js`](specimen/icons.js) | The 70 Lucide icons Hearth apps use, for any project. |
+| [`brand/`](brand) | The app icon template (`icon.svg` and rendered PNGs) and each app's icon. |
+| [`rails/`](rails) | Rails building blocks: layouts, helpers, `ColorTheme`, Stimulus controllers, and the setup and invitation pages. See [`rails/README.md`](rails/README.md). |
+| [`AGENTS-template.md`](AGENTS-template.md) | Copy it into a new repo as `AGENTS.md`, so people and AI assistants keep to Hearth. |
+
+Sign-in has its own repo:
+**[Hearth Auth](https://github.com/midnightslicer/hearth-auth)**, a Rails
+engine with password sign-in, passkeys, two-step verification and
+invitations, styled and worded the Hearth way. Apps install it as a gem,
+so a fix there reaches every app.
 
 ## Quick start: a static page
 
@@ -30,6 +57,31 @@ next app or site can follow it.
 
 ## Quick start: a Rails app
 
-Follow "Starting a new Hearth app" at the end of `HEARTH.md`.
+Follow §14 of `HEARTH.md`, "Starting a new Hearth app". In short:
 
-MIT licence (see `LICENSE`). Icons: Lucide, ISC licence.
+1. Copy `css/hearth.css` and the files in `rails/` into the app.
+2. Install [Hearth Auth](https://github.com/midnightslicer/hearth-auth)
+   for sign-in.
+3. Make your icon from `brand/icon.svg`, and copy `AGENTS-template.md` to
+   `AGENTS.md`.
+
+## Changing Hearth
+
+Hearth is defined by four things kept in step: the guide, the stylesheet,
+the specimen and the icons. A change to one usually touches the others:
+
+- **A new component or class:** add it to `css/hearth.css`, list it in
+  §5 of `HEARTH.md`, and show it in `specimen/index.html`.
+- **A new icon:** add the Lucide paths to `brand/icons.json` and
+  `specimen/icons.js` (and to the app's `IconsHelper`), plus a hover
+  gesture in the stylesheet if it deserves one.
+- **A rule** (voice, privacy, sign-in): change the guide, and
+  `AGENTS-template.md` if it's one of the rules listed there.
+
+Then note it in [`CHANGELOG.md`](CHANGELOG.md). Apps copy the stylesheet,
+so the changelog is how they find out what to bring over.
+
+## License
+
+MIT (see [`LICENSE`](LICENSE)). Icons are from [Lucide](https://lucide.dev)
+and are under the ISC license.

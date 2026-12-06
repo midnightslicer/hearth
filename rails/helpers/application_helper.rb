@@ -61,7 +61,7 @@ module ApplicationHelper
     name.end_with?("s") ? "#{name}'" : "#{name}'s"
   end
 
-  # A person's disc: their photo, else initials, in their colour.
+  # A person's disc: their photo, else initials, in their color.
   # public: for a page anyone can open (a shared list): initials, not the
   # photo, and no wreath, since both need sign-in and their links name the
   # person's id.

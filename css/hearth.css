@@ -1,15 +1,15 @@
 /*
  * Hearth — the stylesheet
  * ------------------------------------------------------------------
- * The design style of Whereabouts and Wishlists, as one file.
+ * The Hearth design system, as one file.
  * Raw CSS, no framework, no build step. Drop it in (Rails: as
  * app/assets/stylesheets/application.css under Propshaft) and use the
  * class vocabulary in HEARTH.md.
  *
  * Rules that make it work:
- *   1. Tokens only. Every colour comes from a custom property on :root.
+ *   1. Tokens only. Every color comes from a custom property on :root.
  *      Light and dark differ only in token values. Never hard-code a hex
- *      outside the token block, and never put a colour rule inside the
+ *      outside the token block, and never put a color rule inside the
  *      dark-mode media query except token values.
  *   2. Reuse the class vocabulary; don't invent near-duplicates.
  *   3. Motion uses --ease-*, --fast, --medium. Entrance animations use
@@ -17,7 +17,7 @@
  *
  * Section order follows the page: tokens, dark theme, base, nav, tab bar,
  * account menu, page shell, flash and toasts, forms, buttons, tables,
- * cards, chips, banners, colour picker, photo, auth, account/admin,
+ * cards, chips, banners, color picker, photo, auth, account/admin,
  * two-step, panels and empty states, icons and motion, responsive,
  * reduced motion.
  */
@@ -94,8 +94,8 @@
 }
 
 /* ---------- Dark theme ----------
- * Follows the OS setting. Every component reads its colours from the tokens
- * above, so flipping them here is the whole theme — don't add colour rules
+ * Follows the OS setting. Every component reads its colors from the tokens
+ * above, so flipping them here is the whole theme — don't add color rules
  * inside this block. `color-scheme` also switches the UA-drawn parts we don't
  * style: scrollbars, the datetime-local picker, checkbox/radio glyphs.
  *
@@ -367,7 +367,7 @@ blockquote {
 
 .nav-avatar { width: 2.125rem; height: 2.125rem; font-size: 0.75rem; }
 .user-menu-header small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* Photos in the nav skip the card's colour ring; the button is ring enough. */
+/* Photos in the nav skip the card's color ring; the button is ring enough. */
 .nav-avatar:has(img) { box-shadow: none; }
 
 .user-menu-panel {
@@ -604,7 +604,7 @@ input:focus, textarea:focus, select:focus {
 input[readonly] { background: var(--surface-sunken); color: var(--text-muted); }
 
 /* Checkboxes and radios drawn from the theme tokens, so they match in
-   light and dark instead of the browser's own grey boxes. The tick and dot
+   light and dark instead of the browser's own gray boxes. The tick and dot
    are clip-paths in currentColor, no images. Inputs hidden inside chips and
    tiles (opacity 0) are unaffected. */
 input[type="checkbox"], input[type="radio"] {
@@ -854,7 +854,7 @@ tbody tr:hover { background: var(--surface-sunken); }
   transition: transform var(--medium) var(--ease-out), box-shadow var(--medium) ease;
 }
 @media (hover: hover) { .person-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); } }
-/* Colour band drawn as a pseudo-element so it can't shift the box model. */
+/* Color band drawn as a pseudo-element so it can't shift the box model. */
 .person-card::before {
   content: "";
   position: absolute;
@@ -886,7 +886,7 @@ tbody tr:hover { background: var(--surface-sunken); }
   letter-spacing: 0.02em;
   transition: transform var(--medium) var(--ease-spring);
 }
-/* A profile photo fills the disc; the user's colour shows as a thin ring. */
+/* A profile photo fills the disc; the user's color shows as a thin ring. */
 .person-avatar:has(img) { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--user-color); }
 .person-avatar img {
   width: 100%;
@@ -1466,7 +1466,7 @@ a.person-card-link:hover { text-decoration: none; }
 
 /* ---------- Icons & motion ----------
  * Icons come from IconsHelper as inline SVG stroked in currentColor, so they
- * take the colour of whatever text they sit in. Sized in em so they scale
+ * take the color of whatever text they sit in. Sized in em so they scale
  * with the text.
  */
 .icon {

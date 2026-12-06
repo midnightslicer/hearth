@@ -1,5 +1,5 @@
 module ThemeHelper
-  # The signed-in person's colour tokens (ColorTheme) as a <style> block,
+  # The signed-in person's color tokens (ColorTheme) as a <style> block,
   # printed after the stylesheet so it overrides application.css's defaults
   # for both themes. Nothing for signed-out pages: they keep the defaults.
   def theme_tokens_tag(user = current_theme_user)
@@ -7,12 +7,12 @@ module ThemeHelper
     return unless theme
 
     # turbo_track dynamic: Turbo drops it when the next page's differs (a new
-    # colour, someone else signing in). Without it old ones piled up in <head>
-    # and changing back to an earlier colour didn't take until a reload.
+    # color, someone else signing in). Without it old ones piled up in <head>
+    # and changing back to an earlier color didn't take until a reload.
     tag.style(theme.css.html_safe, id: "theme-tokens", data: { turbo_track: "dynamic" }) # rubocop:disable Rails/OutputSafety -- every value is a computed hex/rgba
   end
 
-  # The installed app's title bar colour, light or dark.
+  # The installed app's title bar color, light or dark.
   def theme_surface(scheme, user = current_theme_user)
     theme = user && ColorTheme.for(user.color)
     theme ? theme.surface(scheme) : { light: "#ffffff", dark: "#171d26" }.fetch(scheme)

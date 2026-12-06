@@ -56,7 +56,7 @@ export default class extends Controller {
     this.sizeStage()
     this.zoomTarget.value = 1
     this.zoom = 1
-    // Start centred, just covering the circle.
+    // Start centered, just covering the circle.
     const { width, height } = this.bitmap
     const scale = this.baseScale
     this.x = (this.stage - width * scale) / 2
@@ -166,12 +166,12 @@ export default class extends Controller {
 
   setZoom(zoom) {
     zoom = Math.min(MAX_ZOOM, Math.max(1, zoom))
-    // Zoom about the centre of the circle.
+    // Zoom about the center of the circle.
     const before = this.baseScale * this.zoom
     const after = this.baseScale * zoom
-    const centre = this.stage / 2
-    this.x = centre - ((centre - this.x) * after) / before
-    this.y = centre - ((centre - this.y) * after) / before
+    const center = this.stage / 2
+    this.x = center - ((center - this.x) * after) / before
+    this.y = center - ((center - this.y) * after) / before
     this.zoom = zoom
     this.zoomTarget.value = zoom
     this.draw()
@@ -205,7 +205,7 @@ export default class extends Controller {
   }
 
   // Dim everything outside the mask (on screen only, not in the upload) and
-  // outline it. Colours come from the theme tokens.
+  // outline it. Colors come from the theme tokens.
   shade(ctx) {
     const styles = getComputedStyle(this.canvasTarget)
     const size = this.stage * this.dpr

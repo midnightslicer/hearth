@@ -5,7 +5,7 @@
     <title><%= safe_join([content_for(:title), app_name].compact, " · ") %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
     <meta name="application-name" content="<%= app_name %>">
-    <%# The browser bar colour: --surface, light then dark, from the signed-in person's theme (ThemeHelper). %>
+    <%# The browser bar color: --surface, light then dark, from the signed-in person's theme (ThemeHelper). %>
     <meta name="theme-color" content="<%= theme_surface(:light) %>" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="<%= theme_surface(:dark) %>" media="(prefers-color-scheme: dark)">
     <%# Nothing here is for search engines: every page but sign-in is private. %>
@@ -26,7 +26,7 @@
 
     <%# Includes all stylesheet files in app/assets/stylesheets %>
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
-    <%# Their profile colour, as accent and tint tokens (after the stylesheet, so it wins). %>
+    <%# Their profile color, as accent and tint tokens (after the stylesheet, so it wins). %>
     <%= theme_tokens_tag %>
     <%= javascript_include_tag "application", "data-turbo-track": "reload", type: "module" %>
   </head>
