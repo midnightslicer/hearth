@@ -98,7 +98,7 @@ never cute for the sake of it, and never vague.
 | Email sign-in | Email me a sign-in link · Check your email | Magic link · Passwordless login |
 | Password option | Sign in with a password · Other ways to sign in | Log in with credentials · Back |
 | Remember me | Keep me signed in on this device | Remember me |
-| Fallback | Use a password instead | Other options |
+| Sign-up choice | How you'll sign in · A passkey · A link we email you · A password | Authentication method |
 | Second step | Enter your code · Verify · Start over | Submit OTP |
 | Lost phone | Lost your phone? Enter one of your recovery codes instead. | |
 | No sign-up | New here? Accounts are by invitation; ask your family's organizer for a link. | Registration closed |
@@ -263,7 +263,7 @@ specimen.
 | Tables | `table-wrap` > bare `table`, `table-actions` |
 | Admin | `admin-tabs` (current: `aria-current="page"`) |
 | Color & photo | `color-picker` > `palette` > `swatch` (radio inside) + `custom-color`; `avatar-picker` > `avatar-preview` + `avatar-controls`; `crop-dialog` (`crop-stage`, `crop-zoom`) |
-| Auth | `devise-links`, `restore-card`, `help-details`. Hearth Auth's own stylesheet (`hearth_auth.css`, in the gem) has the rest: `sign-in-options`, `passkey-choice`, `passkey-hint`, `passkey-add`, `code-input`, `setup-steps`, `qr-frame` > `qr-code`, `secret-key`, `recovery-codes` |
+| Auth | `devise-links`, `restore-card`, `help-details`. Hearth Auth's own stylesheet (`hearth_auth.css`, in the gem) has the rest: `sign-in-options`, `sign-in-choice`, `passkey-choice`, `passkey-hint`, `passkey-add`, `code-input`, `setup-steps`, `qr-frame` > `qr-code`, `secret-key`, `recovery-codes` |
 | Utilities | `visually-hidden`, `[hidden]` forced off |
 
 Notes:
@@ -387,9 +387,9 @@ The sign-in page is a choice, one tap each, in this order:
 
 1. **"Sign in with a passkey"** goes straight to the device's passkey
    prompt. It only shows where the browser can use one (a secure context;
-   on plain http on a LAN it hides). On sign-up, a passkey is the default
-   ("Create account with a passkey", with "Use a password instead" as the
-   way out).
+   on plain http on a LAN it hides). On sign-up, "How you'll sign in" offers a
+   passkey (the default), a link we email you (no password or passkey at
+   all, while the app sends email) or a password.
 2. **"Email me a sign-in link"** asks for an email and sends a link that
    signs in with one tap, plus a six-digit code for reading the email on
    another device. Both work once, for 20 minutes. It only shows while the

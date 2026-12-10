@@ -5,6 +5,9 @@ out what to bring over.
 
 ## 2026-12-10
 
+- Sign-up asks "How you'll sign in": a passkey, a link we email you (no
+  password or passkey at all), or a password (Hearth Auth 0.3.1). The
+  guide and phrasebook say so; "Use a password instead" is gone.
 - Sign-in, passkey and two-step styles moved to Hearth Auth's own
   stylesheet, which the gem ships: `.passkey-signin`, `.passkey-choice`,
   `.passkey-hint`, `.passkey-add`, `.code-input`, `.setup-steps`,
