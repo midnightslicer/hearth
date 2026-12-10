@@ -95,6 +95,8 @@ never cute for the sake of it, and never vague.
 | Undo / dismiss | Never mind | Cancel |
 | Primary sign-in | Sign in / Sign out | Log in / Log out |
 | Passkey button | Sign in with a passkey | Use WebAuthn |
+| Email sign-in | Email me a sign-in link · Check your email | Magic link · Passwordless login |
+| Password option | Sign in with a password · Other ways to sign in | Log in with credentials · Back |
 | Remember me | Keep me signed in on this device | Remember me |
 | Fallback | Use a password instead | Other options |
 | Second step | Enter your code · Verify · Start over | Submit OTP |
@@ -261,7 +263,7 @@ specimen.
 | Tables | `table-wrap` > bare `table`, `table-actions` |
 | Admin | `admin-tabs` (current: `aria-current="page"`) |
 | Color & photo | `color-picker` > `palette` > `swatch` (radio inside) + `custom-color`; `avatar-picker` > `avatar-preview` + `avatar-controls`; `crop-dialog` (`crop-stage`, `crop-zoom`) |
-| Auth | `passkey-signin`, `passkey-choice`, `passkey-hint`, `passkey-add`, `devise-links`, `setup-steps`, `qr-frame` > `qr-code`, `secret-key`, `recovery-codes`, `restore-card` |
+| Auth | `devise-links`, `restore-card`, `help-details`. Hearth Auth's own stylesheet (`hearth_auth.css`, in the gem) has the rest: `sign-in-options`, `passkey-choice`, `passkey-hint`, `passkey-add`, `code-input`, `setup-steps`, `qr-frame` > `qr-code`, `secret-key`, `recovery-codes` |
 | Utilities | `visually-hidden`, `[hidden]` forced off |
 
 Notes:
@@ -381,20 +383,29 @@ new apps get it by installing the gem rather than copying files.
 
 ### How people sign in
 
-1. **Passkeys first.** Where the browser supports them (secure context), the
-   sign-in card shows "Sign in with a passkey" above the form, and the
-   email field has `autocomplete="username webauthn"` so saved passkeys
-   appear in autofill. On sign-up, a passkey is the default ("Create account
-   with a passkey", with "Use a password instead" as the way out). On plain
-   http (LAN) the passkey UI hides and it's simply a password.
-2. **Password** (Devise), 8+ characters. "Keep me signed in on this device"
-   is ticked by default.
-3. **Optional two-step verification (TOTP)**, set up from the account page:
-   scan a QR code (inline SVG, generated on the server), or type the secret
-   key; confirm with a code; get **recovery codes**. At sign-in: "Enter your
-   code", with recovery codes accepted in the same box. Two-step must never
-   be bypassable: don't sign anyone in before the code check.
-4. **Password reset** by email, rate limited.
+The sign-in page is a choice, one tap each, in this order:
+
+1. **"Sign in with a passkey"** goes straight to the device's passkey
+   prompt. It only shows where the browser can use one (a secure context;
+   on plain http on a LAN it hides). On sign-up, a passkey is the default
+   ("Create account with a passkey", with "Use a password instead" as the
+   way out).
+2. **"Email me a sign-in link"** asks for an email and sends a link that
+   signs in with one tap, plus a six-digit code for reading the email on
+   another device. Both work once, for 20 minutes. It only shows while the
+   app can send email; the page says the same thing whether or not the
+   address has an account, and nothing is sent to one that doesn't.
+3. **"Sign in with a password"** opens the password form (Devise, 8+
+   characters). "Keep me signed in on this device" is ticked by default.
+
+Then:
+
+- **Optional two-step verification (TOTP)**, set up from the account page:
+  scan a QR code (inline SVG, generated on the server), or type the secret
+  key; confirm with a code; get **recovery codes**. At sign-in: "Enter your
+  code", with recovery codes accepted in the same box. Two-step must never
+  be bypassable: don't sign anyone in before the code check.
+- **Password reset** by email, rate limited.
 
 ### Session safety
 
@@ -419,24 +430,28 @@ gem; its README walks through it. It holds:
   and Hearth's Devise settings (paranoid, no sign-in after a reset).
 - Passkeys on OpenSSL, with no WebAuthn gem; TOTP (RFC 6238); an inline
   SVG QR code.
-- The sign-in card, the two-step step, password reset and the account
-  page's passkeys, password and two-step sections, all in this guide's
-  classes and words.
-- `HearthAuth::Signup` (passkey-or-password sign-up for your setup and
-  invitation pages), `HearthAuth::Invitable` and the invitation email.
+- The sign-in page and its passkey, email-link and password pages, the
+  two-step step, password reset and the account page's passkeys, password
+  and two-step sections, all in this guide's classes and words.
+- First-run setup (with the setup code and the gate that sends every page
+  there), the invitation pages, `HearthAuth::Invitable` and the invitation
+  email.
 - The `passkey-login`, `passkey-register` and `passkey-signup` Stimulus
   controllers, and a software passkey for tests.
 
-Your app keeps what's its own: the setup page, the invitation join page,
-the account page and whatever people join. `rails/` here has examples of
-the setup and invitation pages built on the gem.
+Your app keeps what's its own: the account page, whatever people join (a
+family, a household, a budget), and the fields its sign-up forms ask for.
+Small subclasses of the gem's setup and invitation controllers say how the
+first account and new people join; `rails/` here has Wishlists' as an
+example.
 
 ---
 
 ## 10. Email
 
-- Sent only when needed: invitations, password resets, email-change
-  notices, the admin's test email. **Never** marketing, never anything that
+- Sent only when needed: invitations, sign-in links, password resets,
+  email-change notices, the admin's test email. Sign-in links and resets
+  only ever go to addresses that have an account. **Never** marketing, never anything that
   could spoil a surprise.
 - Invitation emails come from Hearth Auth's `InvitationMailer`; each app
   adds a sentence about itself in a `_details` partial.

@@ -32,14 +32,15 @@ keep data private and get shipped.
 | [`specimen/hearth-theme.js`](specimen/hearth-theme.js) | Personal color theming in the browser (the JS twin of `ColorTheme`). |
 | [`brand/icons.json`](brand/icons.json), [`specimen/icons.js`](specimen/icons.js) | The 70 Lucide icons Hearth apps use, for any project. |
 | [`brand/`](brand) | The app icon template (`icon.svg` and rendered PNGs) and each app's icon. |
-| [`rails/`](rails) | Rails building blocks: layouts, helpers, `ColorTheme`, Stimulus controllers, and the setup and invitation pages. See [`rails/README.md`](rails/README.md). |
+| [`rails/`](rails) | Rails building blocks: layouts, helpers, `ColorTheme`, Stimulus controllers, and an app's own parts of the setup and invitation pages. See [`rails/README.md`](rails/README.md). |
 | [`AGENTS-template.md`](AGENTS-template.md) | Copy it into a new repo as `AGENTS.md`, so people and AI assistants keep to Hearth. |
 
 Sign-in has its own repo:
 **[Hearth Auth](https://github.com/midnightslicer/hearth-auth)**, a Rails
-engine with password sign-in, passkeys, two-step verification and
-invitations, styled and worded the Hearth way. Apps install it as a gem,
-so a fix there reaches every app.
+engine with the sign-in page (passkey, emailed link or password),
+two-step verification, first-run setup and invitations, styled and worded
+the Hearth way. Apps install it as a gem, so a fix there reaches every
+app. Its pages use this stylesheet plus a small one of its own.
 
 ## Quick start: a static page
 

@@ -13,6 +13,16 @@ out what to bring over.
   `stylesheet_link_tag "hearth_auth"`, in a tag of its own after `:app`
   (see `rails/views/layouts`).
   The `--qr-light` and `--qr-dark` colors stay here, with the theme.
+- Hearth Auth 0.3.0 does first-run setup and invitation links too.
+  `rails/` swaps its setup and invitation pages for Wishlists' parts of
+  the gem's: `SetupController` and `InvitationsController` subclasses,
+  `views/hearth_auth/` partials, and `config/` (the gem's settings and
+  words). `application_controller.rb` includes `HearthAuth::SetupGate`
+  instead of its own first-run gate.
+- The guide's "How people sign in" describes the sign-in page as a choice:
+  passkey, emailed link, password. Phrasebook: "Email me a sign-in link",
+  "Sign in with a password", "Other ways to sign in". Sign-in links join
+  the short list of email Hearth apps send.
 
 ## 2026-12-05
 

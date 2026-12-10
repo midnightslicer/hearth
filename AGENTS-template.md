@@ -39,13 +39,13 @@ the test that guards it.>
   happened by name ("Added Socks to your list."), "Never mind" not Cancel,
   errors say what didn't change. No jargon.
 - **Accounts by invitation only** (Devise `:registerable` off). First run is
-  `/setup` behind a setup code. Passkeys first, passwords, optional TOTP
-  with recovery codes. Never sign anyone in before the two-step check.
+  `/setup` behind a setup code. Sign in with a passkey, an emailed link or a
+  password; optional TOTP with recovery codes. Never sign anyone in before the two-step check.
 - **Scope everything** to the current family; other families' things are
   404s. Never interpolate user text into HTML strings.
 - **Private**: `noindex`, `robots.txt` disallows all,
   `referrer same-origin`, outbound links `rel=noreferrer`. Email only for
-  invitations, resets and tests.
+  invitations, sign-in links, resets and tests.
 - No CSS framework, web fonts, icon fonts or third-party scripts.
   <List anything else deliberately left out, e.g. "no PWA, push or live updates".>
 

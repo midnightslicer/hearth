@@ -7,20 +7,14 @@ class ApplicationController < ActionController::Base
   SUPPORTED_BROWSERS = { safari: 16.4, chrome: 111, firefox: 121, opera: 97, ie: false }.freeze
   allow_browser versions: SUPPORTED_BROWSERS
 
-  before_action :require_setup
+  # Until the first account exists, every page leads to /setup (Hearth Auth).
+  include HearthAuth::SetupGate
+
   before_action :set_current_context
 
   helper_method :current_space, :app_name
 
   private
-
-  # First-run gate: until the first account exists, every page leads to the
-  # setup wizard.
-  def require_setup
-    redirect_to setup_path unless User.exists?
-  rescue ActiveRecord::NoDatabaseError, ActiveRecord::ConnectionNotEstablished, ActiveRecord::StatementInvalid
-    redirect_to setup_path
-  end
 
   # Everyone is in exactly one space, and every page works inside it.
   def set_current_context
