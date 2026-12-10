@@ -5,9 +5,13 @@ out what to bring over.
 
 ## 2026-12-10
 
-- `.email-signin` and `.or-divider`: Hearth Auth's "Email me a sign-in
-  link" under the password form, set off by a centered "or" between two
-  rules. Copy the block after `.passkey-add` into the app.
+- Sign-in, passkey and two-step styles moved to Hearth Auth's own
+  stylesheet, which the gem ships: `.passkey-signin`, `.passkey-choice`,
+  `.passkey-hint`, `.passkey-add`, `.code-input`, `.setup-steps`,
+  `.qr-frame`, `.qr-code`, `.secret-key` and `.recovery-codes`. Delete them
+  from the app's copy, and load the gem's after it:
+  `stylesheet_link_tag :app, "hearth_auth"` (see `rails/views/layouts`).
+  The `--qr-light` and `--qr-dark` colors stay here, with the theme.
 
 ## 2026-12-05
 
