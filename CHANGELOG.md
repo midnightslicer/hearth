@@ -10,7 +10,8 @@ out what to bring over.
   `.passkey-hint`, `.passkey-add`, `.code-input`, `.setup-steps`,
   `.qr-frame`, `.qr-code`, `.secret-key` and `.recovery-codes`. Delete them
   from the app's copy, and load the gem's after it:
-  `stylesheet_link_tag :app, "hearth_auth"` (see `rails/views/layouts`).
+  `stylesheet_link_tag "hearth_auth"`, in a tag of its own after `:app`
+  (see `rails/views/layouts`).
   The `--qr-light` and `--qr-dark` colors stay here, with the theme.
 
 ## 2026-12-05
