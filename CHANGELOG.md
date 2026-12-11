@@ -5,6 +5,11 @@ out what to bring over.
 
 ## 2026-12-10
 
+- The account page: wrap its sections in `.account-page` (new, 40rem
+  wide). Hearth Auth's account sections set no width of their own from
+  0.3.1, so their cards line up with the text above them. They also gain
+  an Email section (changing email, confirmed by a link to the new
+  address); the guide says so.
 - Sign-up asks "How you'll sign in": a passkey, a link we email you (no
   password or passkey at all), or a password (Hearth Auth 0.3.1). The
   guide and phrasebook say so; "Use a password instead" is gone.

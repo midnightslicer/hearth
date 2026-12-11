@@ -259,7 +259,7 @@ specimen.
 | People | `dashboard-grid` > `person-card` (`is-me`, `person-card-link` or inner `card-link`) > `person-identity` > `person-avatar` + `person-meta` > `person-name`, `birthday-hint`; `person-stats`; `profile-header` > `profile-avatar` + `profile-heading` |
 | Lists | `item-list` > `item-card` (`is-mine`, `is-done`) > `item-main` (`item-name`, `item-meta`, `item-status`) + `item-actions`. (Wishlists calls these `wish-*`; name yours after your thing.) |
 | Status | `status-chip status-planned|in_progress|completed|undone`, `meta-line` |
-| Panels | `profile-panels` > `panel`; `account-section`; `section-title`; `empty-state`; `empty-hint`; `invite-banner` > `banner-icon` + `invite-actions`; `secret-note`; `checklist` (> `checklist-progress` with `--progress`, `checklist-step.is-done`) |
+| Panels | `profile-panels` > `panel`; `account-page` > `account-section`; `section-title`; `empty-state`; `empty-hint`; `invite-banner` > `banner-icon` + `invite-actions`; `secret-note`; `checklist` (> `checklist-progress` with `--progress`, `checklist-step.is-done`) |
 | Tables | `table-wrap` > bare `table`, `table-actions` |
 | Admin | `admin-tabs` (current: `aria-current="page"`) |
 | Color & photo | `color-picker` > `palette` > `swatch` (radio inside) + `custom-color`; `avatar-picker` > `avatar-preview` + `avatar-controls`; `crop-dialog` (`crop-stage`, `crop-zoom`) |
@@ -417,7 +417,9 @@ Then:
 - Signing out empties Turbo's page cache (on any page whose `<body>` lacks
   `data-signed-in`), so Back can't show the last person's pages on a shared
   device.
-- Changing email (Whereabouts) asks for the current password and tells the old address.
+- Changing email asks for the current password (if there is one); while
+  the app sends email, the new address gets a link to confirm it, and the
+  old address is told.
 - Removing your last way to sign in is refused: "That's your only way to
   sign in. Set a password or add another passkey first."
 
