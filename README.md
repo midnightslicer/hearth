@@ -34,6 +34,7 @@ keep data private and get shipped.
 | [`brand/`](brand) | The app icon template (`icon.svg` and rendered PNGs) and each app's icon. |
 | [`rails/`](rails) | Rails building blocks: layouts, helpers, `ColorTheme`, Stimulus controllers, and an app's own parts of the setup and invitation pages. See [`rails/README.md`](rails/README.md). |
 | [`AGENTS-template.md`](AGENTS-template.md) | Copy it into a new repo as `AGENTS.md`, so people and AI assistants keep to Hearth. |
+| [`skills/hearth-init/`](skills/hearth-init) | A Claude Code skill, `/hearth-init`, that starts a new Hearth app: it interviews you, then scaffolds the app the way the others were built. [`references/lessons.md`](skills/hearth-init/references/lessons.md) holds what building them taught. |
 
 Sign-in has its own repo:
 **[Hearth Auth](https://github.com/midnightslicer/hearth-auth)**, a Rails
@@ -57,6 +58,15 @@ app. Its pages use this stylesheet plus a small one of its own.
 ```
 
 ## Quick start: a Rails app
+
+With Claude Code, link the skill and run it from the folder that holds
+`hearth` and `hearth-auth`:
+
+```sh
+ln -s "$PWD/hearth/skills/hearth-init" ~/.claude/skills/hearth-init
+```
+
+Then type `/hearth-init`. By hand:
 
 Follow §14 of `HEARTH.md`, "Starting a new Hearth app". In short:
 

@@ -3,6 +3,23 @@
 Apps copy Hearth's files rather than install them, so this is how they find
 out what to bring over.
 
+## 2026-12-13
+
+- One wide page column: `--shell` is 1440px (was 1040px), and form cards,
+  lists, tables and `#error_explanation` fill it, so their edges line up.
+  Only signed-out pages (no `.tab-bar` after `<main>`) keep a 520px form:
+  `.container:not(:has(~ .tab-bar)) .form-card`. On phones `.form-card`
+  no longer needs `max-width: none`. In your copy, delete `max-width` from
+  `.form-card` and `#error_explanation`, add that rule, and remove any
+  other cap on a whole form, list or section (keep them on small controls
+  and text). Your layout must render the tab bar after `<main>`, only
+  when signed in. Whereabouts, Wishlists and Wherewithal already have it.
+- New `--card-min` (280px): every card grid uses
+  `minmax(min(100%, var(--card-min)), 1fr)`, so cards line up from section
+  to section (`.dashboard-grid` was 260px).
+- `skills/hearth-init/`: a Claude Code skill that starts a new Hearth app,
+  with the lessons from building the first three.
+
 ## 2026-12-10
 
 - The account page: wrap its sections in `.account-page` (new, 40rem

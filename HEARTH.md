@@ -200,12 +200,16 @@ up in three ways:
   `--shadow` for cards, `--shadow-lg` for hover, menus and toasts.
 - Cards: `--surface`, 1px `--border`, 16px radius, `--shadow`, padding
   1.25rem (forms `clamp(1.25rem, 3vw, 1.75rem)`).
-- Page shell: max width `--shell` 1040px, gutters
-  `clamp(1rem, 4vw, 2rem)` widened by safe-area insets; 2rem top, 4rem
-  bottom. Form cards max 520px wide.
+- Page shell: one column, max width `--shell` 1440px, to use a desktop
+  screen; gutters `clamp(1rem, 4vw, 2rem)` widened by safe-area insets;
+  2rem top, 4rem bottom. Form cards, lists, tables and error boxes fill
+  the column, so their edges line up. Only signed-out pages (sign-in,
+  setup, invitations: no tab bar) keep a compact 520px form. Short forms
+  stretch on a big screen; that's intended. Don't cap single fields.
 - Tap targets: `--tap` 44px for inputs and buttons (34–36px small/icon).
-- Grids: `repeat(auto-fill, minmax(min(100%, 260px), 1fr))` for cards,
-  `minmax(min(100%, 320px), 1fr)` for panels. Gaps 1rem; lists 0.75rem.
+- Grids: `repeat(auto-fill, minmax(min(100%, var(--card-min)), 1fr))`
+  for every card grid (`--card-min` 280px, so cards line up from section
+  to section), `minmax(min(100%, 320px), 1fr)` for panels. Gaps 1rem; lists 0.75rem.
 
 ### Signature details
 
@@ -538,6 +542,9 @@ the icons from `icons.json`, keep the voice, and leave out sections 9–12.
 ---
 
 ## 14. Starting a new Hearth app
+
+The `/hearth-init` Claude Code skill (`skills/hearth-init/`) walks through
+these steps, plus the lessons the first apps taught.
 
 1. `rails new` with SQLite, Propshaft, jsbundling (esbuild); add
    turbo-rails, stimulus-rails, solid_queue, solid_cache, kamal, thruster.
