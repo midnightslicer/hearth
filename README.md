@@ -116,8 +116,30 @@ end
 The gem's own test: `ruby -Ilib test/reduced_motion_test.rb`.
 
 To release a change: bump `lib/hearth_ui/version.rb`, note it in the
-changelog, commit, tag `vX.Y.Z` and push both. Then in each app, change the
-tag in the `Gemfile` and run `bundle install`.
+changelog, commit, tag `vX.Y.Z` and push both. Then update the apps with
+`bin/suite`.
+
+## Updating every app
+
+`bin/suite` looks after all the Hearth apps in the folder that holds this
+repo. Link it there once:
+
+```sh
+mkdir -p bin && ln -s ../hearth/bin/suite bin/suite
+```
+
+| Command | What it does |
+|---|---|
+| `bin/suite status` | Shows which `hearth_ui` and `hearth_auth` each app is on, and work not committed or pushed |
+| `bin/suite update` | Moves every app to the newest releases, runs its tests and commits if they pass. Name a gem to update only that one |
+| `bin/suite push` | Pushes each app's `master` |
+| `bin/suite deploy` | Asks first, then deploys one app at a time with Kamal, using the app's own `.env.kamal`, and stops if one fails |
+
+Add app names to do only those. An app with uncommitted work, or on another
+branch, is skipped; one whose tests fail is put back as it was. If a
+release needs more than a new version (a migration, or a changed test), run
+`bin/suite update --keep`: a failed update stays in place for you to finish
+and commit. Its tests: `ruby test/suite_test.rb`.
 
 ## Changing Hearth
 

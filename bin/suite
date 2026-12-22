@@ -1,0 +1,257 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Looks after every Hearth app at once. It works on the apps in the folder
+# that holds this repo: any Rails app there whose Gemfile pins one of GEMS.
+# `bin/suite help` lists the commands.
+
+require "etc"
+require "open3"
+require "tmpdir"
+
+module Suite
+  GEMS = %w[hearth_ui hearth_auth].freeze
+  BRANCH = "master"
+  ROOT = ENV["SUITE_ROOT"] || File.expand_path("../..", File.dirname(File.realpath(__FILE__)))
+  HELP = <<~TEXT
+    bin/suite status            Which gem versions each app is on, and work not committed or pushed.
+    bin/suite update [gem]      Move every app to the newest release, run its tests, commit if they pass.
+    bin/suite push              Push each app's #{BRANCH} to GitHub.
+    bin/suite deploy [--yes]    Deploy the apps with Kamal, one at a time, stopping at the first failure.
+
+    When a release needs changes in the apps, bin/suite update --keep leaves an
+    update in place if its tests fail, for you to finish and commit.
+
+    Add app names to do only those: bin/suite update hearth_auth whodunit
+    Gems: #{GEMS.join(", ")}. Nothing is pushed or deployed unless you run that command.
+  TEXT
+
+  Skip = Class.new(StandardError)
+  Failed = Class.new(StandardError)
+
+  # A released version of a gem: the newest vX.Y.Z tag on GitHub.
+  Release = Struct.new(:version, :revision) do
+    def self.newest(repo)
+      @newest ||= {}
+      @newest[repo] ||= begin
+        out, status = Open3.capture2e("git", "ls-remote", "--tags", "https://github.com/#{repo}.git")
+        raise Failed, "couldn't read the releases of #{repo}: #{out.strip}" unless status.success?
+        tags = out.scan(%r{^(\h+)\trefs/tags/v(\d+(?:\.\d+)+)(\^\{\})?$})
+        raise Failed, "#{repo} has no releases" if tags.empty?
+        # An annotated tag is listed twice; the ^{} line is the commit.
+        sha, version, = tags.max_by { |_, number, peeled| [ Gem::Version.new(number), peeled ? 1 : 0 ] }
+        new(version, sha)
+      end
+    end
+  end
+
+  class App
+    attr_reader :name, :path
+
+    def self.all
+      Dir["#{ROOT}/*/config/application.rb"].map { |file| new(File.expand_path("../..", file)) }
+        .select { |app| app.pins.any? }.sort_by(&:name)
+    end
+
+    def initialize(path)
+      @path = path
+      @name = File.basename(path)
+    end
+
+    # { "hearth_ui" => { repo: "owner/hearth", version: "0.2.0" } }
+    def pins
+      read("Gemfile").scan(/^gem "(\w+)", github: "([^"]+)", tag: "v([^"]+)"/)
+        .select { |gem, *| GEMS.include?(gem) }.to_h { |gem, repo, version| [ gem, { repo:, version: } ] }
+    end
+
+    def git(*args)
+      out, status = Open3.capture2e("git", "-C", path, *args)
+      raise Failed, "git #{args.first}: #{out.strip}" unless status.success?
+      out.strip
+    end
+
+    def fetch = git("fetch", "--quiet", "origin")
+    def branch = git("branch", "--show-current")
+    def changes = git("status", "--porcelain").lines.size
+    def ahead = git("rev-list", "--count", "origin/#{BRANCH}..#{BRANCH}").to_i
+    def behind = git("rev-list", "--count", "#{BRANCH}..origin/#{BRANCH}").to_i
+
+    # Commands below act on what's committed on master, so anything else
+    # in progress is left alone.
+    def ready!
+      raise Skip, "on branch #{branch}, not #{BRANCH}" unless branch == BRANCH
+      raise Skip, "has uncommitted work" unless changes.zero?
+      fetch
+      raise Skip, "behind GitHub: pull first" unless behind.zero?
+    end
+
+    def update(gems, workers:, keep: false)
+      ready!
+      moves = pins.slice(*gems).filter_map do |gem, pin|
+        release = Release.newest(pin[:repo])
+        [ gem, pin, release ] if Gem::Version.new(release.version) > Gem::Version.new(pin[:version])
+      end
+      return "already on the newest" if moves.empty?
+
+      done = false
+      begin
+        moves.each { |move| pin_to(*move) }
+        install
+        done = keep
+        run("bin/rails", "test", env: { "PARALLEL_WORKERS" => workers.to_s },
+          failing: keep ? "tests failed, the update is there to finish" : "tests failed, left as it was")
+        message = moves.map { |gem, _, release| "#{gem} #{release.version}" }.join(", ")
+        git("commit", "--quiet", "-m", message, "--", "Gemfile", "Gemfile.lock")
+        done = true
+      ensure
+        git("checkout", "--quiet", "HEAD", "--", "Gemfile", "Gemfile.lock") unless done
+      end
+      counts = File.read(log).scan(/^\d+ (?:runs|tests),.*/).last
+      [ moves.map { |gem, pin, release| "#{gem} #{pin[:version]} → #{release.version}" }.join(", "), counts ].compact.join(" · ")
+    end
+
+    def push
+      ready!
+      count = ahead
+      return "nothing to push" if count.zero?
+      git("push", "--quiet", "origin", BRANCH)
+      "pushed #{count} commit#{"s" if count != 1}"
+    end
+
+    # Kamal reads its server and registry from the app's own .env.kamal.
+    def deploy
+      ready!
+      raise Skip, "has commits that aren't pushed: run bin/suite push" unless ahead.zero?
+      raise Skip, "has no .env.kamal" unless File.exist?("#{path}/.env.kamal")
+      system(*within_app("bash", "-c", "set -a; source ./.env.kamal; set +a; exec bin/kamal deploy"), chdir: path) or
+        raise Failed, "deploy failed"
+      "deployed #{git("rev-parse", "--short", "HEAD")}"
+    end
+
+    def log = File.join(Dir.tmpdir, "hearth-suite-#{name}.log")
+
+    private
+      def read(file) = File.read("#{path}/#{file}")
+
+      # Changes only the pinned lines, so Bundler doesn't reshuffle the rest.
+      def pin_to(gem, pin, release)
+        gemfile = read("Gemfile").sub(/^(gem "#{gem}", .*tag: "v)[^"]+/) { "#{$1}#{release.version}" }
+        lock = read("Gemfile.lock")
+          .sub(/(remote: \S*#{Regexp.escape(pin[:repo])}(?:\.git)?\n  revision: )\h+(\n  tag: v)\S+/) { "#{$1}#{release.revision}#{$2}#{release.version}" }
+          .gsub("#{gem} (#{pin[:version]})", "#{gem} (#{release.version})")
+        File.write("#{path}/Gemfile", gemfile)
+        File.write("#{path}/Gemfile.lock", lock)
+      end
+
+      def install
+        File.write(log, "")
+        run("bundle", "install", env: { "BUNDLE_FROZEN" => "true" }, failing: "bundle install failed")
+      rescue Failed
+        # The release needs other gems than before: let Bundler work it out.
+        run("bundle", "install", failing: "bundle install failed, left as it was")
+      end
+
+      def run(*command, failing:, env: {})
+        success = File.open(log, "a") do |file|
+          file.puts "$ #{command.join(" ")}"
+          file.flush
+          system(env, *within_app(*command), chdir: path, out: file, err: file, in: File::NULL)
+        end
+        raise Failed, "#{failing}. See #{log}" unless success
+      end
+
+      # The app's own Ruby (.ruby-version), whichever this script runs on.
+      def within_app(*command) = Suite.mise? ? [ "mise", "exec", "--", *command ] : command
+  end
+
+  module_function
+
+  def mise?
+    return @mise if defined?(@mise)
+    @mise = ENV["PATH"].split(":").any? { |dir| File.executable?("#{dir}/mise") }
+  end
+
+  def main(args)
+    command = args.shift
+    yes = args.delete("--yes")
+    keep = args.delete("--keep")
+    gems = args & GEMS
+    known = App.all
+    unknown = args - GEMS - known.map(&:name)
+    abort "Don't know #{unknown.join(", ")}. Apps: #{known.map(&:name).join(", ")}" if unknown.any?
+    apps = (args - GEMS).empty? ? known : known.select { |app| args.include?(app.name) }
+    gems = GEMS if gems.empty?
+
+    case command
+    when "status" then status(apps)
+    when "update" then update(apps, gems, keep)
+    when "push" then finish(apps.map { |app| report(app) { app.push } })
+    when "deploy" then deploy(apps, yes)
+    when nil, "help", "-h", "--help" then puts HELP
+    else abort "No command called #{command}.\n\n#{HELP}"
+    end
+  end
+
+  def status(apps)
+    apps.map { |app| Thread.new { app.fetch } }.each(&:join)
+    rows = apps.map do |app|
+      versions = GEMS.map do |gem|
+        next "-" unless (pin = app.pins[gem])
+        newest = Release.newest(pin[:repo]).version
+        pin[:version] == newest ? newest : "#{pin[:version]} (#{newest} is out)"
+      end
+      notes = []
+      notes << "on #{app.branch}" unless app.branch == BRANCH
+      notes << "#{app.changes} uncommitted" if app.changes.positive?
+      notes << "#{app.ahead} to push" if app.ahead.positive?
+      notes << "#{app.behind} to pull" if app.behind.positive?
+      [ app.name, *versions, notes.empty? ? "clean" : notes.join(", ") ]
+    end
+    rows.unshift([ "", *GEMS, "git" ])
+    widths = rows.transpose.map { |column| column.map(&:length).max }
+    rows.each { |row| puts row.zip(widths).map { |cell, width| cell.ljust(width) }.join("  ").rstrip }
+  end
+
+  # All at once, sharing the processors between the test suites.
+  def update(apps, gems, keep)
+    workers = (Etc.nprocessors / [ apps.size, 1 ].max).clamp(1, 8)
+    # Looked up first, so every app gets the same release.
+    apps.flat_map { |app| app.pins.slice(*gems).values }.map { |pin| pin[:repo] }.uniq.each { |repo| Release.newest(repo) }
+    puts "Updating #{apps.map(&:name).join(", ")}..."
+    finish(apps.map { |app| Thread.new { report(app) { app.update(gems, workers:, keep:) } } }.map(&:value))
+  end
+
+  def deploy(apps, yes)
+    unless yes
+      print "Deploy #{apps.map(&:name).join(", ")} to production? [y/N] "
+      abort "Nothing deployed." unless $stdin.gets.to_s.strip.downcase.start_with?("y")
+    end
+    apps.each_with_index do |app, index|
+      next if report(app) { app.deploy }
+      left = apps.drop(index + 1).map(&:name)
+      abort left.empty? ? "Stopped." : "Stopped. Not deployed: #{left.join(", ")}"
+    end
+  end
+
+  # Prints how it went. True unless the app was skipped or failed.
+  def report(app)
+    $stdout.puts "✓ #{app.name}: #{yield}"
+    true
+  rescue Skip => error
+    $stdout.puts "- #{app.name}: skipped, #{error.message}"
+    false
+  rescue Failed => error
+    $stdout.puts "✗ #{app.name}: #{error.message}"
+    false
+  end
+
+  def finish(results) = exit(results.all?)
+end
+
+begin
+  Suite.main(ARGV.dup)
+rescue Suite::Failed => error
+  abort error.message
+rescue Interrupt
+  abort "\nStopped."
+end
