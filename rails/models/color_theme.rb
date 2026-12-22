@@ -7,7 +7,7 @@
 # Works in OKLCH, where lightness is perceptual: keeping a color's hue and
 # chroma while moving only L keeps it recognizably "their" color. Every
 # value comes out as a hex the layout prints into a <style> token block
-# (ThemeHelper#theme_tokens_tag), overriding the defaults in application.css.
+# (ThemeHelper#theme_tokens_tag), overriding the defaults in hearth.css.
 class ColorTheme
   HEX = /\A#?(\h{6})\z/
 

@@ -11,7 +11,7 @@ live in `~/Work/hearth-suite/`:
 
 | Folder | What it is | Dev port |
 | --- | --- | --- |
-| `hearth/` | The design system: `HEARTH.md` (the guide), `css/hearth.css`, `rails/` building blocks, `brand/`, `AGENTS-template.md` | none |
+| `hearth/` | The design system: `HEARTH.md` (the guide), the `hearth_ui` gem that serves `hearth.css`, `rails/` building blocks, `brand/`, `AGENTS-template.md` | none |
 | `hearth-auth/` | The sign-in gem (passkeys, emailed links, passwords, TOTP, `/setup`, invitations) | none |
 | `whereabouts/` | Family status board. Has PWA, Web Push and live updates | 3100 |
 | `wishlists/` | Family wishlists. The leanest app: no PWA, push or live updates. **Best template** | 3200 |
@@ -87,15 +87,17 @@ the newest sibling has if it differs.
 
 2. **Gemfile.** Start from `wishlists/Gemfile`, and keep it that small:
    - `gem "json", "< 3"` (Ruby 4's json 3 breaks ActiveSupport 8.1 cookie decoding)
+   - `gem "hearth_ui", github: "midnightslicer/hearth", tag: "<newest tag>"`
    - `gem "hearth_auth", github: "midnightslicer/hearth-auth", tag: "<newest tag>"`
    - solid_cache, solid_queue, kamal, thruster, rubyzip (backups), letter_opener (dev)
    - **No other gems without the user's go-ahead** (see lessons: minimize dependencies).
    - Leave out solid_cable/web-push etc. unless the user chose those extras.
 
-3. **Stylesheet.** Copy `hearth/css/hearth.css` to `app/assets/stylesheets/application.css`.
-   Read `hearth/CHANGELOG.md` first. If an app has a change Hearth's changelog doesn't have
-   (compare `:root` with the newest sibling's `application.css`), Hearth is behind: take the
-   newer rule and tell the user. Don't edit the hearth repo unless asked.
+3. **Stylesheet.** `hearth.css` comes from the `hearth_ui` gem: the layout loads
+   `stylesheet_link_tag "hearth"` before `:app`, and `application.css` starts out
+   empty but for a comment. Put only this app's own styles there. If a sibling's
+   `application.css` has a rule every app should have, tell the user it belongs
+   in the gem. Don't edit the hearth repo unless asked.
 
 4. **Rails building blocks** (`hearth/rails/` → the app; see its README):
    helpers, `models/color_theme.rb`, layouts (application, `_nav`, `_tab_bar`, mailer html+txt),

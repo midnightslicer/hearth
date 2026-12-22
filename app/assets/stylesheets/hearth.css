@@ -2,9 +2,10 @@
  * Hearth — the stylesheet
  * ------------------------------------------------------------------
  * The Hearth design system, as one file.
- * Raw CSS, no framework, no build step. Drop it in (Rails: as
- * app/assets/stylesheets/application.css under Propshaft) and use the
- * class vocabulary in HEARTH.md.
+ * Raw CSS, no framework, no build step. Rails apps get it from the
+ * hearth_ui gem and load it before their own stylesheet, which holds only
+ * what's theirs; anything else links this file. The class vocabulary is in
+ * HEARTH.md.
  *
  * Rules that make it work:
  *   1. Tokens only. Every color comes from a custom property on :root.
@@ -1571,9 +1572,15 @@ form[aria-busy="true"] .btn {
   .item-actions { width: 100%; justify-content: flex-start; }
 }
 
-/* ---------- Reduced motion ---------- */
+/* ---------- Reduced motion ----------
+ * Everything stops, unless the app handles it itself (fading instead of
+ * moving, say): <html data-reduced-motion="own"> turns the freeze off.
+ * :where() keeps the specificity of a bare *.
+ */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  :where(:root:not([data-reduced-motion="own"]), :root:not([data-reduced-motion="own"]) *),
+  :where(:root:not([data-reduced-motion="own"]), :root:not([data-reduced-motion="own"]) *)::before,
+  :where(:root:not([data-reduced-motion="own"]), :root:not([data-reduced-motion="own"]) *)::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;

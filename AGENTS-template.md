@@ -27,9 +27,11 @@ the test that guards it.>
   light and dark differ only in token values inside
   `@media (prefers-color-scheme: dark)`. Never hard-code a hex elsewhere.
   Per-person color is `--user-color` / `--user-fg` and `ColorTheme`.
-- **Reuse the class vocabulary** in `app/assets/stylesheets/application.css`
+- **Reuse the class vocabulary** in `hearth.css`, from the `hearth_ui` gem
   (shell, `form-card`, `btn-*`, `person-card`, `status-chip`, `empty-state`,
-  …). Don't invent near-duplicates.
+  …). Don't invent near-duplicates. `app/assets/stylesheets/application.css`
+  holds only this app's own styles and loads after it. A change every Hearth
+  app should have goes in the gem (github.com/midnightslicer/hearth).
 - **Icons**: `icon(:name)` / `icon_label(:name, "Text")`; add Lucide paths to
   `IconsHelper::ICONS`.
 - **Motion**: `--ease-spring`, `--ease-out`, `--fast`, `--medium`;

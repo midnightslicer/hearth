@@ -1,7 +1,16 @@
 # Changelog
 
-Apps copy Hearth's files rather than install them, so this is how they find
-out what to bring over.
+Rails apps install `hearth.css` with the `hearth_ui` gem. They still copy
+the files in `rails/`, so this is how they find out what to bring over.
+
+## 0.1.0 (2026-12-22)
+
+- Hearth is a gem, `hearth_ui`: the stylesheet moved from `css/hearth.css`
+  to `app/assets/stylesheets/hearth.css`, and apps load it with
+  `stylesheet_link_tag "hearth"` before `:app` instead of copying it into
+  `application.css`. No rule changed.
+- `<html data-reduced-motion="own">` turns off Hearth's reduced-motion
+  freeze, for an app that fades or stills things itself.
 
 ## 2026-12-13
 

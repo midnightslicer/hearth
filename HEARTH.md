@@ -251,8 +251,8 @@ up in three ways:
 ## 5. Components (class vocabulary)
 
 The class names are the contract between views and CSS. Reuse them; don't
-invent near-duplicates. All are in `css/hearth.css` and shown in the
-specimen.
+invent near-duplicates. All are in
+`app/assets/stylesheets/hearth.css` and shown in the specimen.
 
 | Area | Classes |
 | --- | --- |
@@ -520,7 +520,8 @@ updates, a PWA with service worker and Web Push). Wherewithal installs on
 a phone and sends notifications too. Wishlists deliberately leaves all of
 that out. Only add them when the app really needs them.
 
-A static site (no accounts) still uses Hearth: link `css/hearth.css`, use
+A static site (no accounts) still uses Hearth: link
+`app/assets/stylesheets/hearth.css`, use
 the icons from `icons.json`, keep the voice, and leave out sections 9–12.
 
 ---
@@ -548,7 +549,8 @@ these steps, plus the lessons the first apps taught.
 
 1. `rails new` with SQLite, Propshaft, jsbundling (esbuild); add
    turbo-rails, stimulus-rails, solid_queue, solid_cache, kamal, thruster.
-2. Copy `css/hearth.css` to `app/assets/stylesheets/application.css`.
+2. Add the `hearth_ui` gem and load `hearth` before `:app` in the layout
+   (see the README). `application.css` holds only the app's own styles.
 3. Copy `rails/helpers/*`, `rails/models/color_theme.rb`, the layouts and
    `rails/javascript/*`; register the controllers in `index.js`.
 4. Install [Hearth Auth](https://github.com/midnightslicer/hearth-auth)

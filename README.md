@@ -27,7 +27,7 @@ keep data private and get shipped.
 | Path | What it is |
 | --- | --- |
 | [`HEARTH.md`](HEARTH.md) | **The guide.** Principles, voice and phrasebook, color, type, layout, components, icons, motion, accessibility, accounts and sign-in, email, privacy, stack, don'ts, and a checklist for starting a new app. Start here. |
-| [`css/hearth.css`](css/hearth.css) | The stylesheet: tokens, the dark theme and the whole class vocabulary, in one file. |
+| [`app/assets/stylesheets/hearth.css`](app/assets/stylesheets/hearth.css) | The stylesheet: tokens, the dark theme and the whole class vocabulary, in one file. Rails apps get it from the `hearth_ui` gem, which is this repo. |
 | [`specimen/index.html`](specimen/index.html) | Every component, live. Open it in a browser, pick a color and switch between light and dark. |
 | [`specimen/hearth-theme.js`](specimen/hearth-theme.js) | Personal color theming in the browser (the JS twin of `ColorTheme`). |
 | [`brand/icons.json`](brand/icons.json), [`specimen/icons.js`](specimen/icons.js) | The 70 Lucide icons Hearth apps use, for any project. |
@@ -70,18 +70,46 @@ Then type `/hearth-init`. By hand:
 
 Follow §14 of `HEARTH.md`, "Starting a new Hearth app". In short:
 
-1. Copy `css/hearth.css` and the files in `rails/` into the app.
+1. Install the `hearth_ui` gem (below) for the stylesheet, and copy the
+   files in `rails/` into the app.
 2. Install [Hearth Auth](https://github.com/midnightslicer/hearth-auth)
    for sign-in.
 3. Make your icon from `brand/icon.svg`, and copy `AGENTS-template.md` to
    `AGENTS.md`.
+
+## The gem
+
+```ruby
+gem "hearth_ui", github: "midnightslicer/hearth", tag: "v0.1.0"
+```
+
+Load it before the app's own stylesheet, in a tag of its own (Propshaft's
+`:app` ignores any other names in the same tag), in every layout:
+
+```erb
+<%= stylesheet_link_tag "hearth", "data-turbo-track": "reload" %>
+<%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+<%= stylesheet_link_tag "hearth_auth", "data-turbo-track": "reload" %>
+```
+
+The app's `application.css` holds only what's its own. It loads later, so
+it wins over a Hearth rule of the same specificity, Hearth's phone and
+dark-theme rules included: overriding a light token means setting the dark
+one again too.
+
+Under reduced motion Hearth stops all movement. An app that handles it
+itself (Whereabouts fades instead) sets `<html data-reduced-motion="own">`.
+
+To release a change: bump `lib/hearth_ui/version.rb`, note it in the
+changelog, commit, tag `vX.Y.Z` and push both. Then in each app, change the
+tag in the `Gemfile` and run `bundle install`.
 
 ## Changing Hearth
 
 Hearth is defined by four things kept in step: the guide, the stylesheet,
 the specimen and the icons. A change to one usually touches the others:
 
-- **A new component or class:** add it to `css/hearth.css`, list it in
+- **A new component or class:** add it to `app/assets/stylesheets/hearth.css`, list it in
   §5 of `HEARTH.md`, and show it in `specimen/index.html`.
 - **A new icon:** add the Lucide paths to `brand/icons.json` and
   `specimen/icons.js` (and to the app's `IconsHelper`), plus a hover
@@ -89,8 +117,9 @@ the specimen and the icons. A change to one usually touches the others:
 - **A rule** (voice, privacy, sign-in): change the guide, and
   `AGENTS-template.md` if it's one of the rules listed there.
 
-Then note it in [`CHANGELOG.md`](CHANGELOG.md). Apps copy the stylesheet,
-so the changelog is how they find out what to bring over.
+Then note it in [`CHANGELOG.md`](CHANGELOG.md) and release it (see "The
+gem"). The files in `rails/` are still copied, so for those the changelog
+is how apps find out what to bring over.
 
 ## License
 
