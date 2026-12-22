@@ -43,7 +43,7 @@ Hearth apps today, and where this guide's examples come from:
    Everything here can be read and understood in an afternoon.
 7. **Delight in the details.** Springy buttons, icons that do a little
    gesture on hover, cards that rise in one after another. Motion is small
-   and quick, and turns off for anyone who asks for reduced motion.
+   and quick, and becomes a fade for anyone who asks for reduced motion.
 8. **Phone first, desktop comfortable.** 44px tap targets, a tab bar on
    phones, a top nav on desktop, safe-area insets, no zoom-on-focus.
 
@@ -336,7 +336,15 @@ pop, `--ease-out: cubic-bezier(0.22, 1, 0.36, 1)` for the rest;
   transforms.
 - Hover effects that move things go inside `@media (hover: hover)`, because
   on touch screens `:hover` sticks after a tap.
-- `prefers-reduced-motion: reduce` turns all of it off.
+- **Reduced motion fades.** With `prefers-reduced-motion: reduce` nothing
+  slides, grows, turns or lifts: entrances are fades, decoration keeps
+  still, and color and opacity still ease. Every new thing that moves gets
+  a version for it, in the reduced-motion block at the end of the
+  stylesheet: a fade `@keyframes` of the same name (an empty one for
+  decoration), `transform: none` for hovers and presses, a `transition`
+  without the moving part. Scripts ask `matchMedia` first. Never a blanket
+  `animation-duration: 0.01ms`: it makes things snap.
+  `HearthUi::ReducedMotion` in each app's tests finds what's missing.
 - Pages that redirect back to themselves morph rather than repaint
   (`turbo_refreshes_with method: :morph, scroll: :preserve`), so actions
   feel instant and entrance animations don't replay.

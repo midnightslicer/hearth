@@ -1573,17 +1573,47 @@ form[aria-busy="true"] .btn {
 }
 
 /* ---------- Reduced motion ----------
- * Everything stops, unless the app handles it itself (fading instead of
- * moving, say): <html data-reduced-motion="own"> turns the freeze off.
- * :where() keeps the specificity of a bare *.
+ * For people who ask for less motion, things fade instead of moving:
+ * entrances are fades, decoration keeps still, and nothing shifts, grows or
+ * turns under the pointer. Color and opacity still ease. Rule by rule, not a
+ * blanket zero duration, which makes things snap. An app does the same for
+ * its own motion at the end of its stylesheet, and HearthUi::ReducedMotion
+ * (in its tests) finds what it missed.
  */
 @media (prefers-reduced-motion: reduce) {
-  :where(:root:not([data-reduced-motion="own"]), :root:not([data-reduced-motion="own"]) *),
-  :where(:root:not([data-reduced-motion="own"]), :root:not([data-reduced-motion="own"]) *)::before,
-  :where(:root:not([data-reduced-motion="own"]), :root:not([data-reduced-motion="own"]) *)::after {
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-  }
-  .btn:hover, .person-card:hover, .item-card:hover { transform: none; }
+  /* The last @keyframes of a name wins, so these replace the ones above. */
+  @keyframes rise-in { from { opacity: 0; } }
+  @keyframes slide-down { from { opacity: 0; } }
+  @keyframes pop { from { opacity: 0; } }
+  @keyframes menu-in { from { opacity: 0; } }
+  /* Decoration has nothing to do. */
+  @keyframes live-dot { }
+  @keyframes ring-pulse { }
+  @keyframes spin { }
+  @keyframes hop { }
+  @keyframes wiggle { }
+  @keyframes bell-ring { }
+  @keyframes twinkle { }
+  @keyframes grow-x { }
+
+  :is(.btn, .person-card, .item-card, .swatch):is(:hover, :active),
+  :is(.btn, .nav-brand, .nav-links a, .user-menu-panel a, .user-menu-panel button):hover .icon,
+  .person-card-link:hover .person-stats > .icon,
+  .person-card:hover .person-avatar,
+  .user-menu-button:hover .nav-avatar,
+  .tab-bar-link:active .tab-bar-icon,
+  input[type="file"]::file-selector-button:is(:hover, :active) { transform: none; }
+  /* What turns or grows when its state changes just changes. */
+  .icon,
+  .person-avatar,
+  .person-card::before,
+  input[type="checkbox"]::before,
+  input[type="radio"]::before { transition: none; }
+  .tab-bar-icon { transition: background var(--fast) ease; }
+}
+/* The phone's tab bar fades out instead of sliding away. Still focusable
+   while faded, and :focus-within brings it back. */
+@media (max-width: 719px) and (prefers-reduced-motion: reduce) {
+  .tab-bar { transition: opacity 260ms ease; }
+  .tab-bar-hidden .tab-bar:not(:focus-within) { transform: none; opacity: 0; pointer-events: none; }
 }

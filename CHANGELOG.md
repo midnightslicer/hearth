@@ -3,6 +3,17 @@
 Rails apps install `hearth.css` with the `hearth_ui` gem. They still copy
 the files in `rails/`, so this is how they find out what to bring over.
 
+## 0.2.0 (2026-12-22)
+
+- Reduced motion fades instead of snapping, in every app the same way (as
+  Whereabouts did): entrances are fades, decoration keeps still, hovers and
+  presses don't move things, the phone's tab bar fades away. No change for
+  anyone who hasn't asked for less motion.
+- Hearth no longer freezes an app's own animations, so an app needs a
+  reduced-motion version of each. `HearthUi::ReducedMotion` (a test in each
+  app; see the README) finds what's missing.
+- `data-reduced-motion="own"` is gone: remove it from `<html>`.
+
 ## 0.1.0 (2026-12-22)
 
 - Hearth is a gem, `hearth_ui`: the stylesheet moved from `css/hearth.css`

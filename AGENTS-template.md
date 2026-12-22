@@ -36,7 +36,9 @@ the test that guards it.>
   `IconsHelper::ICONS`.
 - **Motion**: `--ease-spring`, `--ease-out`, `--fast`, `--medium`;
   entrances use fill-mode `backwards`; hover movement only inside
-  `(hover: hover)`; reduced motion respected.
+  `(hover: hover)`. Everything that moves has a reduced-motion version (a
+  fade, or still), at the end of `application.css`; `ReducedMotionTest`
+  finds what's missing.
 - **Voice**: say what will happen ("Take it off my list"), say what
   happened by name ("Added Socks to your list."), "Never mind" not Cancel,
   errors say what didn't change. No jargon.

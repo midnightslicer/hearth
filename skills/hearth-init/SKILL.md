@@ -97,7 +97,8 @@ the newest sibling has if it differs.
    `stylesheet_link_tag "hearth"` before `:app`, and `application.css` starts out
    empty but for a comment. Put only this app's own styles there. If a sibling's
    `application.css` has a rule every app should have, tell the user it belongs
-   in the gem. Don't edit the hearth repo unless asked.
+   in the gem. Don't edit the hearth repo unless asked. Copy a sibling's
+   `test/reduced_motion_test.rb`: anything new that moves needs a fade.
 
 4. **Rails building blocks** (`hearth/rails/` → the app; see its README):
    helpers, `models/color_theme.rb`, layouts (application, `_nav`, `_tab_bar`, mailer html+txt),

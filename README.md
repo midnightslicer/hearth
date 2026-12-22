@@ -80,7 +80,7 @@ Follow §14 of `HEARTH.md`, "Starting a new Hearth app". In short:
 ## The gem
 
 ```ruby
-gem "hearth_ui", github: "midnightslicer/hearth", tag: "v0.1.0"
+gem "hearth_ui", github: "midnightslicer/hearth", tag: "v0.2.0"
 ```
 
 Load it before the app's own stylesheet, in a tag of its own (Propshaft's
@@ -97,8 +97,23 @@ it wins over a Hearth rule of the same specificity, Hearth's phone and
 dark-theme rules included: overriding a light token means setting the dark
 one again too.
 
-Under reduced motion Hearth stops all movement. An app that handles it
-itself (Whereabouts fades instead) sets `<html data-reduced-motion="own">`.
+With reduced motion asked for, things fade instead of moving. Hearth does
+its own; an app does the same for whatever it adds, in a block at the end
+of its `application.css`. This test finds what's missing:
+
+```ruby
+require "test_helper"
+require "hearth_ui/reduced_motion"
+
+class ReducedMotionTest < ActiveSupport::TestCase
+  test "everything that moves has a reduced-motion version" do
+    problems = HearthUi::ReducedMotion.problems(Rails.root)
+    assert_empty problems, problems.join("\n")
+  end
+end
+```
+
+The gem's own test: `ruby -Ilib test/reduced_motion_test.rb`.
 
 To release a change: bump `lib/hearth_ui/version.rb`, note it in the
 changelog, commit, tag `vX.Y.Z` and push both. Then in each app, change the
