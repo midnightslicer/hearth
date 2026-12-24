@@ -4,7 +4,8 @@ A design system for small, private software that a household runs for
 itself: calm, phone-first and invitation-only, with plain words. Each
 person picks a color, and the app takes it on when they sign in.
 
-Hearth is plain CSS with no framework and no build step, plus a guide to
+Hearth is plain CSS with no framework and no build step (the gem strips the
+comments in production), plus a guide to
 the parts CSS can't hold: how the apps talk, sign people in, send email,
 keep data private and get shipped.
 
@@ -28,6 +29,7 @@ keep data private and get shipped.
 | --- | --- |
 | [`HEARTH.md`](HEARTH.md) | **The guide.** Principles, voice and phrasebook, color, type, layout, components, icons, motion, accessibility, accounts and sign-in, email, privacy, stack, don'ts, and a checklist for starting a new app. Start here. |
 | [`app/assets/stylesheets/hearth.css`](app/assets/stylesheets/hearth.css) | The stylesheet: tokens, the dark theme and the whole class vocabulary, in one file. Rails apps get it from the `hearth_ui` gem, which is this repo. |
+| [`CLOUDFLARE.md`](CLOUDFLARE.md) | Putting Cloudflare's proxy in front of an app: what to turn on, in order, with a check for each step and how to undo it. |
 | [`specimen/index.html`](specimen/index.html) | Every component, live. Open it in a browser, pick a color and switch between light and dark. |
 | [`specimen/hearth-theme.js`](specimen/hearth-theme.js) | Personal color theming in the browser (the JS twin of `ColorTheme`). |
 | [`brand/icons.json`](brand/icons.json), [`specimen/icons.js`](specimen/icons.js) | The 70 Lucide icons Hearth apps use, for any project. |
@@ -80,7 +82,7 @@ Follow §14 of `HEARTH.md`, "Starting a new Hearth app". In short:
 ## The gem
 
 ```ruby
-gem "hearth_ui", github: "midnightslicer/hearth", tag: "v0.2.0"
+gem "hearth_ui", github: "midnightslicer/hearth", tag: "v0.3.0"
 ```
 
 Load it before the app's own stylesheet, in a tag of its own (Propshaft's
@@ -113,7 +115,31 @@ class ReducedMotionTest < ActiveSupport::TestCase
 end
 ```
 
-The gem's own test: `ruby -Ilib test/reduced_motion_test.rb`.
+### Smaller stylesheets in production
+
+In production the gem takes the comments and spare whitespace out of every
+stylesheet Propshaft serves: Hearth's, the app's and Hearth Auth's. There's
+nothing to install or turn on, and no rule changes. It happens once, in
+`assets:precompile`; development serves the files as they're written. To turn
+it off, or on somewhere else:
+
+```ruby
+config.hearth_ui.minify_css = false
+```
+
+A stylesheet it can't read (an unclosed string or bracket) is served as it is.
+`HearthUi::CssMinifier` does the work. Raise its `VERSION` whenever its output
+changes: Propshaft names a file after its source, so without that a browser
+would keep the old one for a year.
+
+### Tests
+
+```sh
+for t in test/*_test.rb; do ruby -Ilib $t; done
+```
+
+`css_minifier_test.rb` also reads the stylesheets of the apps next to this
+repo, where it finds them, and compares them before and after with esbuild.
 
 To release a change: bump `lib/hearth_ui/version.rb`, note it in the
 changelog, commit, tag `vX.Y.Z` and push both. Then update the apps with

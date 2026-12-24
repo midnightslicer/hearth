@@ -17,6 +17,9 @@ Wishlists and Wherewithal (Nov–Dec 2026). Each lesson cost a correction once.
   message asks for it ("Stop messing with other apps!"). Say what they'd need instead.
 - **Releases, not bare tags**, for versioned things, each with a changelog entry. An app's changelog
   entry covers every user-facing change since the last version (read `git log`).
+- **Every app has a version number, starting at 1.0**, at the foot of the account page
+  (`AppVersion::CURRENT` + `config/changelog.yml`). An update people will notice, speed included,
+  bumps it and adds a "What's new" entry in plain words.
 - **The dev database is the user's.** Never `db:reset`, demo-load or run test scripts against it.
   Use a scratch DB on another port, and stop it afterwards.
 - **Fixed dev ports per app** (3100, 3200, 3300…), set in `bin/dev`, written into AGENTS.md, and
@@ -45,6 +48,65 @@ Wishlists and Wherewithal (Nov–Dec 2026). Each lesson cost a correction once.
 - **One wide page column.** Every block (form cards, lists, tables, error boxes) fills it, and card
   grids share `--card-min`. Signed-out pages keep a compact form. The user dislikes ragged widths and
   unused desktop space.
+
+## Speed and caching
+
+Build these in from the first page: adding them later means checking every page again.
+
+- **A long cache is only for files with a digest in their name.** Rails' generated
+  `public_file_server.headers` gives everything in `public/` a year, including `icon.png`,
+  `offline.html` and `robots.txt`, whose names never change. Behind a CDN an old copy stays put.
+  Digested `/assets/` files get a year and `immutable`, everything else an hour, and a missing
+  asset `no-store`: Cloudflare remembers a 404 without a Cache-Control header for three minutes, long
+  enough to break pages during a deploy.
+- **Assume a CDN may sit in front one day.** Rate limits go by IP, so without the
+  `TRUSTED_PROXIES` block in `production.rb` everyone behind the CDN shares the CDN's address, and
+  one person's failed sign-ins can lock out the rest. Set that up *before* turning a proxy on, with
+  `proxy.forward_headers: true` in `deploy.yml`: kamal-proxy then adds the address that connected to
+  the end of `X-Forwarded-For`, so a made-up one isn't believed. That holds over IPv4 only. Docker
+  gives an IPv6 visitor a private address, which the app trusts, so `proxy.run.bind_ips: 0.0.0.0`
+  goes in with it and `bin/kamal proxy reboot` comes before the deploy.
+  `hearth/CLOUDFLARE.md` has the rest, in order.
+- **Rate limits count a visitor, not an address.** One IPv6 connection has a whole /64 to rotate
+  through; and past the limit, a right guess has to look exactly like a wrong one (status, cookies,
+  language, timing).
+- **Access ends everywhere at once.** Removing someone, or signing them out everywhere, also closes
+  their open Action Cable connections (checked only on subscribing) and stops their notifications.
+- **Job arguments are logged by default**, and `deliver_later` passes emailed sign-in links and codes.
+  Set `config.active_job.log_arguments = false`, and filter request params that hold private words or
+  amounts.
+- **Read inside the transaction that writes.** Two people filing one transaction at once each replaced
+  the slices they had loaded, and the money counted twice. Reload in the transaction, then change.
+- **A secret's date can't hang on something its owner can edit.** Wishlists worked out when to reveal
+  a gift from the birthday on the profile, so changing the birthday revealed it.
+- **Signed-in pages are never `public`**, and never kept by a shared cache. Uploaded photos are
+  `private`, but long-lived in the browser. Say so on every download too: Cloudflare goes by the end
+  of the address, and `.zip`, `.csv`, `.svg` and `.jpg` are on its list.
+- **A page showing a secret** (recovery codes, a two-step key) needs `no-store` *and* Turbo's
+  `turbo-cache-control: no-cache` meta. Turbo's page cache is separate from the browser's.
+- **Nothing personal in a `Link` header.** Cloudflare's Early Hints may replay it to someone signed out.
+- **Keep `script-src 'self'`**, and leave off the Cloudflare features that add scripts or rewrite pages.
+- **A cache key names everything the content depends on**: who's looking, their role, the theme, the
+  language, the time zone, today's date. If you can't show the key is complete, write a cheaper
+  query instead.
+- **Caching can break the one rule without showing any text.** An ETag, a count or an `updated_at`
+  that changes when someone buys a gift tells the owner something happened. Test for it.
+- **Masked CSRF tokens change on every render**, so Rack's automatic ETag never gives a 304 on a page
+  with `csrf_meta_tags`.
+- **Measure before and after**: queries, time and page weight, with a realistic amount of data
+  (`bin/rails profile` in Wherewithal). Keep the gains with query-count tests on the main pages. Count
+  query-cache hits too: `assert_queries_count` leaves them out, and they hide repeats.
+- **Load the page's people once** and hand them to the records that point at them, rather than
+  `includes(:user)` on each list (`Space#people` and `#introduce` in Wishlists).
+- **Send each live update once per request.** Saving several records used to redraw the same screen
+  several times, and one phone hearing more updates than the others gave away who had died
+  (`LiveUpdates` in Whodunit).
+- **Load rarely used JavaScript on demand**: passkeys, color picker, photo cropping, drag and drop
+  (`controllers/lazy.js` and `bundles/`). Turbo and Stimulus are most of the rest, so don't expect more.
+- **`turbo-rails` brings Action Cable along.** An app with no live updates can import `@hotwired/turbo`
+  plus turbo-rails' `encodeMethodIntoRequestBody`, without which edit and delete forms break.
+- **Comment CSS freely.** `hearth_ui` strips comments and spaces from all of an app's CSS in production.
+- **Before the two-step check, use `warden.user(:user)`, not `current_user`**, which can sign someone in.
 
 ## Product taste
 

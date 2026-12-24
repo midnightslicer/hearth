@@ -1,6 +1,6 @@
 ---
 name: hearth-init
-description: Start a new Hearth app, a small private invite-only Rails 8.1 app for a household, in ~/Work/hearth-suite/<name>, built the way Whereabouts, Wishlists and Wherewithal were. It runs on the Hearth design system (hearth.css, the rails/ building blocks) and the Hearth Auth gem, with Kamal deploys. Use when the user says /hearth-init or asks to start, scaffold or begin a new Hearth app. It interviews first and builds only after the user says go.
+description: Start a new Hearth app, a small private invite-only Rails 8.1 app for a household, in ~/Work/hearth-suite/<name>, built the way Whereabouts, Wishlists, Wherewithal and Whodunit were. It runs on the Hearth design system (hearth.css, the rails/ building blocks) and the Hearth Auth gem, with Kamal deploys. Use when the user says /hearth-init or asks to start, scaffold or begin a new Hearth app. It interviews first and builds only after the user says go.
 ---
 
 # /hearth-init: start a new Hearth app
@@ -16,6 +16,7 @@ live in `~/Work/hearth-suite/`:
 | `whereabouts/` | Family status board. Has PWA, Web Push and live updates | 3100 |
 | `wishlists/` | Family wishlists. The leanest app: no PWA, push or live updates. **Best template** | 3200 |
 | `wherewithal/` | Budgeting on the Mercury API. Has PWA and push | 3300 |
+| `whodunit/` | Runs Werewolf and Mafia games around a table. No PWA or push | 3400 |
 
 Lessons from building those apps are in `references/lessons.md` next to
 this file. Read it before Phase 2. If `~/Work/hearth-suite/chat-histories/`
@@ -32,7 +33,7 @@ Read these before you talk to the user, so your questions are informed:
    Use that tag in the Gemfile.
 5. `wishlists/AGENTS.md`, skimmed, to see what a finished app's guide looks like.
 6. Taken dev ports: `grep -h 'PORT:-' ~/Work/hearth-suite/*/bin/dev`. The new app gets the next free
-   hundred (3400, 3500…).
+   hundred (3500, 3600…).
 
 ## Phase 1: Interview, then wait for "go"
 
@@ -125,8 +126,9 @@ the newest sibling has if it differs.
 7. **App basics, copied from Wishlists and renamed:**
    - Admin: settings (app name, `app_url`, SMTP encrypted), users, invitations, backups.
    - Backups: `lib/tasks/backup.rake`, Admin > Backup, restore on `/setup` and over everything (typed `RESTORE`).
-   - `config/changelog.yml` starting at version **1.0**, with the version shown at the foot of the account page.
-     The changelog pop-up after an update, as in Whereabouts.
+   - A version number from day one: `AppVersion::CURRENT = "1.0"` and `config/changelog.yml`, with the
+     version shown at the foot of the account page and "What's new" opening once after an update, as in Whereabouts.
+     Every later update that people will notice bumps it.
    - Privacy defaults: `noindex` meta, `robots.txt` disallow all, `referrer same-origin`,
      404 (never 403) for other groups' records.
 
@@ -136,6 +138,10 @@ the newest sibling has if it differs.
    `.env.kamal.example`, `.gitignore` (ignores `/.env*` and `.env.kamal`; keeps
    `app/assets/builds/.keep`, or production 500s on a missing JS bundle), `bin/ci`, `config/ci.rb`.
    `DEV_HOSTS` support in `config/environments/development.rb`, for a phone or laptop on the LAN or tailnet.
+
+   Follow "Speed and caching" in `references/lessons.md`. The pieces are in `hearth/rails/`: the
+   `AssetCacheHeaders` middleware, the `production.rb` and `deploy.yml` excerpts, and their tests.
+   Going behind Cloudflare is `hearth/CLOUDFLARE.md`; don't turn anything on there without the user.
 
 9. **Docs.**
    - `AGENTS.md` from `hearth/AGENTS-template.md`, filled in: what it is, **the one rule + its test**,
@@ -160,6 +166,7 @@ the newest sibling has if it differs.
 - Check light and dark, reduced motion, keyboard only, and **phone width**. `resize_window` can't
   go narrow enough: open a same-origin page, replace its body with a 360px and a 412px iframe
   of the page, and check that `scrollWidth` equals the width and nothing overflows.
+- Count each main page's queries with realistic data, fix any N+1, and add a query-count test.
 - No console errors. For throwaway test data, use a scratch DB
   (`DATABASE_URL=sqlite3:<scratchpad>/x.sqlite3`) on another port. The dev DB becomes the
   user's own, so never reset it once they've signed in.

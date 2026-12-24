@@ -32,7 +32,10 @@
     <%= stylesheet_link_tag "hearth_auth", "data-turbo-track": "reload" %>
     <%# Their profile color, as accent and tint tokens (after the stylesheet, so it wins). %>
     <%= theme_tokens_tag %>
-    <%= javascript_include_tag "application", "data-turbo-track": "reload", type: "module" %>
+    <%# The script and the pieces it always needs (AssetsHelper). Signing in
+        needs one more, so it's asked for early rather than found late. %>
+    <%= app_script_tags %>
+    <%= script_preload_tag("account") unless user_signed_in? %>
   </head>
 
   <%# data-signed-in: application.js empties Turbo's page cache on a signed-out

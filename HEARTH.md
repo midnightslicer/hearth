@@ -422,7 +422,8 @@ Then:
 ### Session safety
 
 - Rate limits on sign-in, two-step, resets, invitations and restores (per
-  IP; Solid Cache in production; `TRUSTED_PROXIES` behind a proxy).
+  IP; Solid Cache in production; `TRUSTED_PROXIES` behind a proxy, with
+  `forward_headers: true` for kamal-proxy).
 - A per-user `session_token` is mixed into the password salt, so
   "sign out everywhere" (or an admin's "Reset sign-in") ends every session
   and remembered device.
@@ -513,11 +514,12 @@ example.
 | --- | --- |
 | Framework | Rails 8.1 |
 | Database | SQLite (`storage/production.sqlite3`), one app instance |
-| CSS | Plain CSS through Propshaft; no framework, no build step |
-| JS | Turbo + Stimulus, bundled by esbuild (`jsbundling-rails`); controllers registered by hand in `controllers/index.js` |
+| CSS | Plain CSS through Propshaft; no framework, no build step. The `hearth_ui` gem strips comments and whitespace in production |
+| JS | Turbo + Stimulus, bundled by esbuild (`jsbundling-rails`); controllers registered by hand in `controllers/index.js`, those only a page or two need in `bundles/` (fetched when used) |
 | Auth | [Hearth Auth](https://github.com/midnightslicer/hearth-auth): Devise plus our own passkeys and TOTP |
 | Jobs / cache | Solid Queue (inside Puma) and Solid Cache |
-| Server | Puma behind Thruster |
+| Server | Puma behind Thruster; Cloudflare in front if you like ([`CLOUDFLARE.md`](CLOUDFLARE.md)) |
+| Caching | Digested `/assets` for a year, `immutable`; a missing one `no-store`; icons an hour; photos `private`; signed-in pages never `public`; pages with a token, code or secret `no-store` |
 | Deploy | One Docker container; Docker Compose or Kamal 2. `config/deploy.yml` reads every server-specific value from env (`.env.kamal`, ignored) |
 | First boot | `entrypoint.sh` creates `storage/.secret_key_base` if neither `SECRET_KEY_BASE` nor `RAILS_MASTER_KEY` is set, then `db:prepare` |
 | Backups | Admin > Backup: a zip with `manifest.json`, the SQLite database (online backup API) and every uploaded file. Restore on the setup page or over everything (typed `RESTORE`, a safety copy first) |
@@ -559,8 +561,11 @@ these steps, plus the lessons the first apps taught.
    turbo-rails, stimulus-rails, solid_queue, solid_cache, kamal, thruster.
 2. Add the `hearth_ui` gem and load `hearth` before `:app` in the layout
    (see the README). `application.css` holds only the app's own styles.
-3. Copy `rails/helpers/*`, `rails/models/color_theme.rb`, the layouts and
-   `rails/javascript/*`; register the controllers in `index.js`.
+3. Copy `rails/helpers/*`, `rails/models/color_theme.rb`, the layouts,
+   `rails/javascript/*`, `rails/lib/*` and `rails/test/*`, merge the two
+   excerpts in `rails/config` into the app's files, and take the build
+   command from `rails/README.md`. Register the controllers in `index.js`,
+   or in `bundles/` and `lazy.js`.
 4. Install [Hearth Auth](https://github.com/midnightslicer/hearth-auth)
    (sign-in, passkeys, two-step, invitations) by following its README.
 5. Build `/setup` (setup code, first admin, color, restore) and the

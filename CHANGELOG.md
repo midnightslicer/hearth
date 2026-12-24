@@ -3,6 +3,31 @@
 Rails apps install `hearth.css` with the `hearth_ui` gem. They still copy
 the files in `rails/`, so this is how they find out what to bring over.
 
+## 0.3.0 (2026-12-23)
+
+Smaller, better cached pages, and ready for Cloudflare.
+
+- New: in production the gem takes the comments and spare whitespace out of
+  every stylesheet Propshaft serves, the app's and Hearth Auth's included. No
+  rule changes and there's nothing to set up. `hearth.css` goes from 13.5 KB
+  to 8.5 KB gzipped (55 KB to 39 KB unpacked). Every stylesheet gets a new
+  digest once. `config.hearth_ui.minify_css = false` turns it off.
+- New: [`CLOUDFLARE.md`](CLOUDFLARE.md), how to put Cloudflare's proxy in front
+  of an app.
+- Bring over from `rails/`:
+  - `lib/middleware/asset_cache_headers.rb` with its test, and
+    `config/environments/production.rb.excerpt`: digested files are kept for
+    a year, a missing one is never kept, and icons are kept an hour.
+  - `config/deploy.yml.excerpt` (`forward_headers`, `bind_ips`,
+    `TRUSTED_PROXIES`) and
+    `test/integration/client_ip_test.rb`: behind Cloudflare, rate limits count
+    each visitor rather than Cloudflare. Deploy it before turning the proxy on, and run
+    `bin/kamal proxy reboot` before that deploy: it closes IPv6, which would
+    otherwise be a way round the rate limits.
+  - `controllers/lazy.js`, `bundles/` and `helpers/assets_helper.rb`: passkeys,
+    the color picker, copy buttons and photo cropping are fetched only by pages
+    that have them. It needs the build command in `rails/README.md`.
+
 ## 0.2.0 (2026-12-22)
 
 - Reduced motion fades instead of snapping, in every app the same way (as

@@ -50,6 +50,11 @@ the test that guards it.>
 - **Private**: `noindex`, `robots.txt` disallows all,
   `referrer same-origin`, outbound links `rel=noreferrer`. Email only for
   invitations, sign-in links, resets and tests.
+- **Caching**: signed-in pages, JSON and photos are never `public`, and a
+  page with a token, code or secret is `no-store`. Only digested files under
+  `/assets` are kept for good (`AssetCacheHeaders`). A cached fragment's key
+  names everything it depends on, the viewer included. A controller only a
+  page or two needs goes in `app/javascript/bundles`, not `index.js`.
 - No CSS framework, web fonts, icon fonts or third-party scripts.
   <List anything else deliberately left out, e.g. "no PWA, push or live updates".>
 
