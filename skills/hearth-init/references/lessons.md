@@ -127,6 +127,7 @@ Build these in from the first page: adding them later means checking every page 
 
 - `gem "json", "< 3"` on Ruby 4 (ActiveSupport 8.1 cookie decoding).
 - Keep `app/assets/builds/.keep` in git, or the Docker build's `assets:precompile` misses the esbuild output (500).
+- Build and start the Docker image after updating gems, before calling it done. Tests run on a machine that already has every header: `openssl` 4.1 passed them all, then failed the deploy until the build stage had `libssl-dev`.
 - `entrypoint.sh` creates `storage/.secret_key_base`, and `config/application.rb` reads it too,
   so `kamal app exec --reuse` processes boot with the same secret.
 - Use Kamal aliases: `setup-code`, `console`, `logs`, `backup`. Run them with `source .env.kamal` first. If
