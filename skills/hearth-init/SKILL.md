@@ -13,10 +13,14 @@ live in `~/Work/hearth-suite/`:
 | --- | --- | --- |
 | `hearth/` | The design system: `HEARTH.md` (the guide), the `hearth_ui` gem that serves `hearth.css`, `rails/` building blocks, `brand/`, `AGENTS-template.md` | none |
 | `hearth-auth/` | The sign-in gem (passkeys, emailed links, passwords, TOTP, `/setup`, invitations) | none |
-| `whereabouts/` | Family status board. Has PWA, Web Push and live updates | 3100 |
+| `whereabouts/` | Family status board, with a yearly Wrapped. Has PWA, Web Push and live updates | 3100 |
 | `wishlists/` | Family wishlists. The leanest app: no PWA, push or live updates. **Best template** | 3200 |
-| `wherewithal/` | Budgeting on the Mercury API. Has PWA and push | 3300 |
+| `wherewithal/` | Budgeting on the Mercury and Plaid APIs. Has PWA and push | 3300 |
 | `whodunit/` | Runs Werewolf and Mafia games around a table. No PWA or push | 3400 |
+
+`bin/suite` (in `hearth/bin/`) checks, updates, pushes and deploys all the apps at
+once. It finds any app whose Gemfile pins `hearth_ui` or `hearth_auth`, so a new
+one needs no registering.
 
 Lessons from building those apps are in `references/lessons.md` next to
 this file. Read it before Phase 2. If `~/Work/hearth-suite/chat-histories/`
@@ -34,6 +38,8 @@ Read these before you talk to the user, so your questions are informed:
 5. `wishlists/AGENTS.md`, skimmed, to see what a finished app's guide looks like.
 6. Taken dev ports: `grep -h 'PORT:-' ~/Work/hearth-suite/*/bin/dev`. The new app gets the next free
    hundred (3500, 3600…).
+7. `hearth/CHANGELOG.md` and the top of `hearth-auth/CHANGELOG.md`: what the newest releases
+   ask of an app, which the template app may not do yet.
 
 ## Phase 1: Interview, then wait for "go"
 
@@ -108,7 +114,10 @@ the newest sibling has if it differs.
    `setup_controller.rb`, `invitations_controller.rb`, `views/hearth_auth/**`, the hearth_auth
    initializer and locale. **Rename Wishlists' nouns** (`space`, `current_space`,
    `wishes_path`, `AppSettings`…) to this app's. `grep -rn -i 'wish\|space' app config` after.
-   Register every Stimulus controller by hand in `controllers/index.js`, plus `registerHearthAuth(application)`.
+   Register every Stimulus controller by hand: the ones every page needs in `controllers/index.js`,
+   the rest in `bundles/` through `controllers/lazy.js`. Hearth Auth's `registerHearthAuth` is already
+   called in `bundles/account.js`, so don't call it from `index.js` too, whatever the template app does.
+   Drop `bundles/photo.js` and its `lazy.js` group if there are no photos.
 
 5. **keep_draft controller.** Copy `whereabouts/app/javascript/controllers/keep_draft_controller.js`
    and wire it on `<body>` the way Whereabouts' layout does. Morph refreshes otherwise wipe
@@ -117,7 +126,8 @@ the newest sibling has if it differs.
 6. **Hearth Auth.** Follow its README: `devise:install`, `hearth_auth:install`,
    `db:encryption:init`, `include HearthAuth::Authenticatable` on User,
    `include HearthAuth::SetupGate` in ApplicationController, `hearth_auth_routes controllers: { setup: "setup", invitations: "invitations" }`,
-   the `package.json` build script with `NODE_PATH="$(bundle info --path hearth_auth)/app/javascript:$PWD/node_modules"`,
+   the `package.json` build script and `Procfile.dev` line from `hearth/rails/README.md` → "JavaScript in pieces"
+   (code splitting; its `NODE_PATH` finds the gem's JavaScript),
    and `stylesheet_link_tag "hearth_auth"` after `:app`. Profile fields: optional first name
    and last name (users fill names in inconsistently; show the last name only where needed),
    plus `color`. List the filters that call `current_user` in `skip_before_password_sign_in`.
@@ -173,12 +183,14 @@ the newest sibling has if it differs.
 
 ## Phase 4: Hand over
 
-- Commit on `master` (the only branch), with the attribution line the system gives you.
+- Commit on `master` (the only branch), with the attribution line the system gives you. Commit at
+  each tested checkpoint along the way too, so there's something to roll back to, and push those
+  once the GitHub repo exists.
 - **Ask** before creating the GitHub repo. Earlier apps were public under `midnightslicer`
   with an MIT license: `gh repo create midnightslicer/<slug> --public --source . --push`.
   Then make sure GitHub's default branch is `master`.
 - Do **not** deploy. Going live (`source .env.kamal && bin/kamal setup`/`deploy`) happens only
-  when the user says "ship it" / "make it live".
+  when the user says "ship it" / "make it live", and it means Kamal deploying the current `master`.
 - Leave the dev server running and tell the user the URL, the setup code
   (`bin/rails setup:code`), and how to reach it from the tailnet if they want that.
 - Offer to save a project memory for the new app (port, one rule, extras left out).

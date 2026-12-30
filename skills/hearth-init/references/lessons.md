@@ -1,12 +1,14 @@
 # Lessons from building the Hearth apps
 
 Distilled from the Claude Code chat histories of Hearth, Hearth Auth, Whereabouts,
-Wishlists and Wherewithal (Nov–Dec 2026). Each lesson cost a correction once.
+Wishlists, Wherewithal and Whodunit (Nov–Dec 2026). Each lesson cost a correction once.
 
 ## How the user works
 
 - **Plan first, build on "go".** New apps started with "prepare to build… don't run off
   building the app yet". "Don't do it yet, just answer questions" means exactly that.
+- **American English** everywhere: spelling and wording, in what people read and in comments,
+  names and docs (color, check off, right away).
 - **One branch: `master`.** Never `main`. Worktrees and temporary branches are fine for parallel
   agents, but merge them into master and delete them when done.
 - **Commit (and usually push) at tested checkpoints.** Don't leave a whole feature uncommitted.
@@ -35,6 +37,11 @@ Wishlists and Wherewithal (Nov–Dec 2026). Each lesson cost a correction once.
   and open issues, *checked, not guessed*. ("You can have rrule, but no icalendar. Write it yourself.")
   Web Push is hand-written on OpenSSL. There's no image library and no WebAuthn gem.
 - **Never make up an external API.** Find each endpoint in the provider's reference first.
+- **A provider's error codes and exception names go to the log, not the page.** Say what happened in
+  plain words, including when the provider sends no message of its own.
+- **No third-party script or data service without the owner's say-so.** If they ask for one (Plaid
+  in Wherewithal), only the page that needs it runs it, under that page's own content security
+  policy, entered and left by whole page loads.
 - **Every input keeps its draft** through refreshes (`keep_draft` controller on `<body>`).
   Timers and morph refreshes used to wipe half-typed notes.
 - **Check at phone width** (360/412px) before calling any page done.
@@ -82,6 +89,10 @@ Build these in from the first page: adding them later means checking every page 
 - **Signed-in pages are never `public`**, and never kept by a shared cache. Uploaded photos are
   `private`, but long-lived in the browser. Say so on every download too: Cloudflare goes by the end
   of the address, and `.zip`, `.csv`, `.svg` and `.jpg` are on its list.
+- **A stylesheet only one page links is `data-turbo-track: "dynamic"`.** With `"reload"`, Turbo
+  reloads in full going to and from that page, and the flash is lost.
+- **Hearth Auth (0.4.0 on) sends `Clear-Site-Data` at sign-out** and `no-store` on its own secret
+  pages. Don't add them again, and keep `yield :head` in the layout.
 - **A page showing a secret** (recovery codes, a two-step key) needs `no-store` *and* Turbo's
   `turbo-cache-control: no-cache` meta. Turbo's page cache is separate from the browser's.
 - **Nothing personal in a `Link` header.** Cloudflare's Early Hints may replay it to someone signed out.
@@ -110,6 +121,10 @@ Build these in from the first page: adding them later means checking every page 
 
 ## Product taste
 
+- Less in the way: totals first, rare choices folded, and nothing on an everyday page that comes
+  and goes and moves the rest.
+- Something that looks back on a year keeps the look it arrived in: freeze that year's templates
+  and stylesheet, and design the next one on a current set.
 - Sign-in must be as easy as possible: passkey first (Face ID on iPhone), an emailed link for
   people who find passwords hard, then a password. Hearth Auth handles all of it, so keep sign-in
   changes in the gem.
